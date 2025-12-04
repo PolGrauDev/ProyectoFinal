@@ -1,0 +1,196 @@
+:root {
+    --bg-red: #c62828;
+    --bg-red-dark: #b71c1c;
+    --navbar-height: 64px;
+    --footer-height: 64px;
+}
+
+/* Reset y base */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #222;
+}
+
+/* Fondo solo para Index (login) */
+.login-background {
+    position: relative;
+    overflow: hidden;
+}
+
+    .login-background::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('/img/LoginWallpaperDesktop.png') center/cover no-repeat fixed;
+        transform: scaleX(-1); /* efecto espejo en escritorio */
+        -webkit-transform: scaleX(-1);
+        z-index: -1; /* detrás del contenido */
+    }
+
+@media (max-width: 576px) {
+    .login-background::before {
+        background: url('/img/LoginWallpaperMobile.jpg') center/cover no-repeat fixed;
+        transform: none; /* sin espejo en móvil */
+    }
+}
+
+/* En Main y resto de páginas no hay fondo */
+.main-background {
+    background: none;
+}
+
+/* Layout vertical */
+.layout-vertical {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1;
+    padding-top: calc(var(--navbar-height) + 16px);
+    padding-bottom: calc(var(--footer-height) + 16px);
+}
+
+/* Navbar */
+.navbar {
+    background-color: var(--bg-red) !important;
+    min-height: var(--navbar-height);
+}
+
+.brand-img {
+    width: clamp(120px, 15vw, 180px);
+    height: auto;
+}
+
+/* Footer sólido */
+.footer {
+    background-color: var(--bg-red) !important;
+    min-height: var(--footer-height);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 1rem;
+    color: #fff;
+}
+
+.footer-right {
+    font-size: .95rem;
+    font-style: italic;
+}
+
+/* Panel login/registro */
+.custom-modal-centered {
+    position: fixed;
+    top: var(--navbar-height);
+    bottom: var(--footer-height);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(520px, 92vw);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - var(--navbar-height) - var(--footer-height));
+}
+/* Vista escritorio: modal alineado a la derecha */
+@media (min-width: 768px) {
+    .custom-modal-centered {
+        left: auto;
+        right: 32px;
+        transform: none;
+        justify-content: flex-end;
+    }
+}
+
+.login .modal-content {
+    width: 100%;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.9); /* fondo translúcido con opacidad 0.9 */
+    color: #000;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    border: none;
+    overflow: hidden;
+}
+
+/* Inputs */
+.login .form-control {
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    background: #fff;
+    color: #000;
+    height: 48px;
+    padding: .5rem .75rem;
+    font-size: 1rem;
+    margin-top: .75rem;
+}
+
+    .login .form-control::placeholder {
+        color: rgba(0,0,0,.55);
+    }
+
+/* Error */
+.error {
+    display: none;
+    background-color: var(--bg-red);
+    color: #fff;
+    padding: .5rem .75rem;
+    border-radius: 8px;
+    border: 1px solid var(--bg-red-dark);
+    box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    font-weight: 600;
+    font-size: .95rem;
+    margin-bottom: .75rem;
+}
+
+    .error.visible {
+        display: block;
+    }
+
+/* Footer del panel */
+.login .modal-footer {
+    padding: .75rem 0;
+    background: transparent;
+    border-top: none;
+}
+
+    .login .modal-footer .link-danger {
+        color: var(--bg-red);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .login .modal-footer .link-danger:hover {
+            color: var(--bg-red-dark);
+            text-decoration: underline;
+        }
+
+/* Botón primario */
+.btn-login {
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 18px;
+    text-transform: uppercase;
+    background: var(--bg-red);
+    border: 1px solid var(--bg-red);
+    color: #fff;
+    transition: background .15s ease, border-color .15s ease;
+    cursor: pointer;
+}
+
+    .btn-login:hover {
+        background: var(--bg-red-dark);
+        border-color: var(--bg-red-dark);
+    }
