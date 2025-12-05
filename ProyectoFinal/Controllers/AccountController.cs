@@ -1,7 +1,7 @@
 ﻿using ProyectoFinal.Models;
+using ProyectoFinal.DAL;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -12,11 +12,11 @@ namespace ProyectoFinal.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly IntercambioCulturalContext _context;
+        private readonly UserDAL _userDAL;
 
-        public AccountController(IntercambioCulturalContext context)
+        public AccountController(UserDAL userDAL)
         {
-            _context = context;
+            _userDAL = userDAL;
         }
 
         // =========================
@@ -39,10 +39,10 @@ namespace ProyectoFinal.Controllers
                 return BadRequest("La contraseña debe tener entre 9 y 32 caracteres, con mayúscula, minúscula y símbolo");
 
             // Unicidad en BD
-            if (await _context.Usuarios.AnyAsync(u => u.UserName == dto.UserName))
+            if (await _userDAL.UserNameExistsAsync(dto.UserName))
                 return BadRequest("El nombre de usuario ya está registrado");
 
-            if (await _context.Usuarios.AnyAsync(u => u.Email == dto.Correo))
+            if (await _userDAL.EmailExistsAsync(dto.Correo))
                 return BadRequest("El correo ya está registrado");
 
             // Generar sal de 128 bits
@@ -69,8 +69,7 @@ namespace ProyectoFinal.Controllers
                 FchCreacion = DateTime.UtcNow
             };
 
-            _context.Usuarios.Add(newUser);
-            await _context.SaveChangesAsync();
+            await _userDAL.CreateUserAsync(newUser);
 
             // Sesión
             HttpContext.Session.SetInt32("IdUsuario", newUser.IdUsuario);
@@ -88,8 +87,7 @@ namespace ProyectoFinal.Controllers
             if (string.IsNullOrWhiteSpace(dto.Correo) || string.IsNullOrWhiteSpace(dto.Password))
                 return BadRequest("Faltan datos de login");
 
-            var user = await _context.Usuarios
-                .FirstOrDefaultAsync(u => u.Email == dto.Correo);
+            var user = await _userDAL.GetUserByEmailAsync(dto.Correo);
 
             if (user == null)
                 return BadRequest("Correo no registrado");

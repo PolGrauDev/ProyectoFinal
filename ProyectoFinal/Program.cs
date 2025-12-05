@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
 using ProyectoFinal.Models;
+using ProyectoFinal.DAL;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,9 @@ builder.Services.AddControllersWithViews();
 // DbContext apuntando a la cadena de conexión en appsettings.json
 builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("IntercambioCulturalContext")));
+
+// Registrar UserDAL
+builder.Services.AddScoped<UserDAL>();
 
 // Configuración de sesión
 builder.Services.AddDistributedMemoryCache();

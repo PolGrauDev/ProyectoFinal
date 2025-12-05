@@ -8,6 +8,7 @@ namespace ProyectoFinal.Models;
 
 public partial class IntercambioCulturalContext : DbContext
 {
+    public IntercambioCulturalContext() { }
     public IntercambioCulturalContext(DbContextOptions<IntercambioCulturalContext> options)
         : base(options)
     {
