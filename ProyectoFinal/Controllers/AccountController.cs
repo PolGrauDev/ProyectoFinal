@@ -1,5 +1,6 @@
 ﻿using ProyectoFinal.Models;
 using ProyectoFinal.DAL;
+using ProyectoFinal.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
 using System.Security.Cryptography;
@@ -23,7 +24,7 @@ namespace ProyectoFinal.Controllers
         // Registro
         // =========================
         [HttpPost]
-        public async Task<IActionResult> Register([FromBody] RegisterDto dto)
+        public async Task<IActionResult> Register([FromBody] RegisterViewModel dto)
         {
             // Validaciones de entrada
             if (string.IsNullOrWhiteSpace(dto.UserName) || dto.UserName.Contains(' '))
@@ -82,7 +83,7 @@ namespace ProyectoFinal.Controllers
         // Login
         // =========================
         [HttpPost]
-        public async Task<IActionResult> Login([FromBody] LoginDto dto)
+        public async Task<IActionResult> Login([FromBody] LoginViewModel dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Correo) || string.IsNullOrWhiteSpace(dto.Password))
                 return BadRequest("Faltan datos de login");
@@ -130,19 +131,5 @@ namespace ProyectoFinal.Controllers
             var re = new System.Text.RegularExpressions.Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{9,32}$");
             return re.IsMatch(password ?? string.Empty);
         }
-    }
-
-    // DTOs
-    public class RegisterDto
-    {
-        public string UserName { get; set; }
-        public string Correo { get; set; }
-        public string Password { get; set; }
-    }
-
-    public class LoginDto
-    {
-        public string Correo { get; set; }
-        public string Password { get; set; }
     }
 }
