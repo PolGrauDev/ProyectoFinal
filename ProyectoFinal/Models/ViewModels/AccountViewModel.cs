@@ -7,8 +7,8 @@ namespace ProyectoFinal.Models.ViewModels
     /// </summary>
     public class AccountViewModel
     {
-        public RegisterViewModel Register { get; set; }
-        public LoginViewModel Login { get; set; }
+        public required RegisterViewModel Register { get; set; }
+        public required LoginViewModel Login { get; set; }
     }
 
     /// <summary>
@@ -20,16 +20,16 @@ namespace ProyectoFinal.Models.ViewModels
         [Required]
         [StringLength(20, ErrorMessage = "El nombre de usuario debe tener como máximo 20 caracteres.")]
         [RegularExpression(@"^\S+$", ErrorMessage = "El nombre de usuario no puede contener espacios.")]
-        public string UserName { get; set; }
+        public required string UserName { get; set; }
 
         [Required]
         [EmailAddress(ErrorMessage = "Formato de correo inválido")]
-        public string Correo { get; set; }
+        public required string Correo { get; set; }
 
         [Required]
         [StringLength(32, MinimumLength = 9, ErrorMessage = "La contraseña debe tener entre 9 y 32 caracteres")]
         [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{9,32}$", ErrorMessage = "La contraseña debe contener mayúscula, minúscula y un símbolo.")]
-        public string Password { get; set; }
+        public required string Password { get; set; }
     }
 
     /// <summary>
@@ -39,9 +39,9 @@ namespace ProyectoFinal.Models.ViewModels
     {
         [Required]
         [EmailAddress(ErrorMessage = "Formato de correo inválido")]
-        public string Correo { get; set; }
+        public required string Correo { get; set; }
 
         [Required]
-        public string Password { get; set; }
+        public required string Password { get; set; }
     }
 }

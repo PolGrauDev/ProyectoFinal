@@ -17,7 +17,7 @@ namespace ProyectoFinal.DAL
             _context = context;
         }
 
-        public Task<Usuario?> GetUserByIdAsync(int idUsuario)
+        public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
         {
             try
             {
@@ -30,7 +30,7 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        public Task<Usuario?> GetUserByEmailAsync(string email)
+        public Task<Usuario?>? GetUserByEmailAsync(string email)
         {
             try
             {
@@ -45,7 +45,7 @@ namespace ProyectoFinal.DAL
 
         }
 
-        public Task<bool> UserNameExistsAsync(string userName)
+        public Task<bool>? UserNameExistsAsync(string userName)
         {
             try
             {
@@ -57,7 +57,7 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        public Task<bool> EmailExistsAsync(string email)
+        public Task<bool>? EmailExistsAsync(string email)
         {
             try
             {
