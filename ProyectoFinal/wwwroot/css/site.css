@@ -115,31 +115,67 @@ html, body {
 /* ============================================================
    DROPDOWN USUARIO
    ============================================================ */
-.dropdown-menu.bg-red {
-    background-color: var(--bg-red) !important;
-    border: none;
-    border-radius: 0 0 12px 12px;
-    margin-top: 0;
-    padding: 0.5rem;
+.user-dropdown {
+    position: relative;
 }
 
-    .dropdown-menu.bg-red .dropdown-item {
-        color: #fff;
-        padding: 0.5rem 0.75rem;
-        border-radius: 8px;
-        text-decoration: none;
+    .user-dropdown .dropdown-menu {
+        position: fixed !important;
+        top: var(--navbar-height);
+        right: 0 !important;
+        left: auto !important;
+        margin: 0 !important;
+        border-radius: 0 0 0 12px !important;
+        border: none !important;
+        box-shadow: none !important;
+        background-color: var(--bg-red) !important;
+        z-index: 1051;
+        min-width: 220px;
+        max-width: 320px;
+        transform: translateX(0) !important;
     }
 
-    .dropdown-menu.bg-red form {
-        margin: 0;
-    }
+.dropdown-menu.bg-red .dropdown-item {
+    color: #fff;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0;
+    text-decoration: none;
+}
 
-    .dropdown-menu.bg-red button.btn-primary {
-        width: 100%;
-        border-radius: 10px;
-        font-weight: 600;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.18);
-    }
+.dropdown-menu.bg-red form {
+    margin: 0;
+}
+
+.dropdown-menu.bg-red button.btn-primary {
+    width: 100%;
+    border-radius: 6px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+/* Neutralizar hover/focus/active */
+.navbar .btn-outline-light,
+.navbar .btn-outline-light:hover,
+.navbar .btn-outline-light:focus,
+.navbar .btn-outline-light:active,
+.btn.dropdown-toggle,
+.btn.dropdown-toggle:hover,
+.btn.dropdown-toggle:focus,
+.btn.dropdown-toggle:active,
+.dropdown-toggle,
+.dropdown-toggle:hover,
+.dropdown-toggle:focus,
+.dropdown-toggle:active,
+.dropdown-menu.bg-red .dropdown-item,
+.dropdown-menu.bg-red .dropdown-item:hover,
+.dropdown-menu.bg-red .dropdown-item:focus,
+.dropdown-menu.bg-red .dropdown-item:active {
+    background-color: transparent !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
 
 /* ============================================================
    FOOTER
@@ -195,7 +231,6 @@ html, body {
     overflow: hidden;
 }
 
-/* Inputs */
 .login .form-control {
     border-radius: 8px;
     border: 1px solid #d0d0d0;
@@ -211,7 +246,6 @@ html, body {
         color: rgba(0,0,0,.55);
     }
 
-/* Error */
 .error {
     display: none;
     background-color: var(--bg-red);
@@ -229,7 +263,6 @@ html, body {
         display: block;
     }
 
-/* Footer modal */
 .login .modal-footer {
     padding: .75rem 0;
     background: transparent;
@@ -247,7 +280,6 @@ html, body {
             text-decoration: underline;
         }
 
-/* Botón primario */
 .btn-login {
     border-radius: 8px;
     font-size: 15px;
@@ -325,7 +357,9 @@ html, body {
             padding-right: 1rem;
         }
 
-        .main-content h1, .main-content h2, .main-content p {
+        .main-content h1,
+        .main-content h2,
+        .main-content p {
             font-size: 1rem;
             word-break: break-word;
         }
@@ -372,28 +406,4 @@ html, body {
     .offcanvas-start {
         max-width: 80%; /* limita ancho del menú lateral */
     }
-}
-
-/* Neutralizar hover/focus/active en navbar y dropdown */
-.navbar .btn-outline-light,
-.navbar .btn-outline-light:hover,
-.navbar .btn-outline-light:focus,
-.navbar .btn-outline-light:active,
-.btn.dropdown-toggle,
-.btn.dropdown-toggle:hover,
-.btn.dropdown-toggle:focus,
-.btn.dropdown-toggle:active,
-.dropdown-toggle,
-.dropdown-toggle:hover,
-.dropdown-toggle:focus,
-.dropdown-toggle:active,
-.dropdown-menu.bg-red .dropdown-item,
-.dropdown-menu.bg-red .dropdown-item:hover,
-.dropdown-menu.bg-red .dropdown-item:focus,
-.dropdown-menu.bg-red .dropdown-item:active {
-    background-color: transparent !important;
-    color: #fff !important;
-    border: none !important;
-    box-shadow: none !important;
-    transition: none !important;
 }

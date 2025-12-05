@@ -16,22 +16,13 @@ namespace ProyectoFinal.Controllers
             _context = context;
         }
 
-        // Vista de login/registro
-        public IActionResult Index()
+        // Snippet reutilizable: valida sesión y usuario
+        private async Task<UserSummaryViewModel?> ValidateUserAsync()
         {
-            ViewData["BodyClass"] = "login-background";
-            return View();
-        }
-
-        // Vista principal tras login
-        public async Task<IActionResult> Main()
-        {
-            ViewData["BodyClass"] = "main-background";
-
             var idUsuario = HttpContext.Session.GetInt32("IdUsuario");
             if (idUsuario == null)
             {
-                return RedirectToAction("Index", "Home");
+                return null;
             }
 
             var user = await _context.Usuarios
@@ -47,12 +38,34 @@ namespace ProyectoFinal.Controllers
             if (user == null)
             {
                 HttpContext.Session.Clear();
-                return RedirectToAction("Index", "Home");
+                return null;
             }
 
+            // Actualizar datos en sesión y ViewData
             HttpContext.Session.SetString("UserName", user.UserName ?? "Usuario");
             ViewData["SessionIdUsuario"] = idUsuario;
             ViewData["SessionControls"] = HttpContext.Session.GetString("Controls");
+
+            return user;
+        }
+
+        // Vista de login/registro
+        public IActionResult Index()
+        {
+            ViewData["BodyClass"] = "login-background";
+            return View();
+        }
+
+        // Vista principal tras login
+        public async Task<IActionResult> Main()
+        {
+            ViewData["BodyClass"] = "main-background";
+
+            var user = await ValidateUserAsync();
+            if (user == null)
+            {
+                return RedirectToAction("Index", "Home");
+            }
 
             return View(user);
         }
