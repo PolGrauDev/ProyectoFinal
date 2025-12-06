@@ -11,37 +11,33 @@
     <title>@ViewData["Title"] - ProyectoFinal</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
     <link rel="stylesheet" href="~/css/site.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 </head>
-<body class="layout-vertical @ViewData["BodyClass"]">
+<body class="layout-vertical @(ViewData["BodyClass"])">
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-red">
             <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap">
 
-                <!-- Botón menú lateral -->
                 @if (isLoggedIn)
                 {
-                    <button class="btn btn-outline-light me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+                    <button class="btn btn-outline-light me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Abrir menú">
                         <span class="navbar-toggler-icon"></span>
                     </button>
                 }
 
-                <!-- Logo -->
                 <a class="brand-title" asp-area="" asp-controller="Home" asp-action="Main">
-                    <img class="brand-img" src="/img/Logo.png" alt="Intercambio cultural entre culturas" />
+                    <img class="brand-img" src="~/img/Logo.png" alt="Intercambio cultural entre culturas" />
                 </a>
 
-                <!-- Buscador -->
                 @if (isLoggedIn)
                 {
-                    <form class="search-form mx-auto flex-grow-1">
+                    <form class="search-form mx-auto flex-grow-1" role="search" aria-label="Buscar">
                         <input class="form-control search-input" type="search" placeholder="Buscar" aria-label="Buscar">
                     </form>
                 }
 
-                <!-- Dropdown saludo + logout -->
                 @if (isLoggedIn)
                 {
                     <div class="dropdown user-dropdown ms-auto">
@@ -52,6 +48,7 @@
                         <ul class="dropdown-menu dropdown-menu-end bg-red text-white" aria-labelledby="userDropdown">
                             <li>
                                 <form asp-controller="Home" asp-action="Logout" method="post" class="dropdown-item">
+                                    @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-primary w-100">Cerrar sesión</button>
                                 </form>
                             </li>
@@ -62,7 +59,6 @@
         </nav>
     </header>
 
-    <!-- Menú lateral -->
     @if (isLoggedIn)
     {
         <div class="offcanvas offcanvas-start bg-red text-white" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
@@ -86,6 +82,7 @@
                 </ul>
 
                 <form asp-controller="Home" asp-action="Logout" method="post" class="logout-button">
+                    @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-primary w-100">Cerrar sesión</button>
                 </form>
             </div>
@@ -100,9 +97,11 @@
         <div class="footer-right">© 2025 - ProyectoFinal</div>
     </footer>
 
-    <script src="~/lib/jquery/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/login-register.js"></script>
+    <!-- Bibliotecas comunes -->
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.js"></script>
+
+    <!-- Scripts específicos de vista -->
     @RenderSection("Scripts", required: false)
 </body>
 </html>

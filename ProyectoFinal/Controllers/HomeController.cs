@@ -15,14 +15,12 @@ namespace ProyectoFinal.Controllers
             _userDAL = userDAL;
         }
 
-        // Vista de login/registro
         public IActionResult Index()
         {
             ViewData["BodyClass"] = "login-background";
             return View();
         }
 
-        // Vista principal tras login
         public async Task<IActionResult> Main()
         {
             ViewData["BodyClass"] = "main-background";
@@ -49,13 +47,13 @@ namespace ProyectoFinal.Controllers
             };
 
             HttpContext.Session.SetString("UserName", user.UserName ?? "Usuario");
+            HttpContext.Session.SetString("UserEmail", user.Email ?? "");
             ViewData["SessionIdUsuario"] = idUsuario;
             ViewData["SessionControls"] = HttpContext.Session.GetString("Controls");
 
             return View(summaryUser);
         }
 
-        // Logout seguro por POST
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Logout()

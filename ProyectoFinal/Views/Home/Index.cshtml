@@ -1,27 +1,30 @@
 ﻿@{
     ViewData["Title"] = "Login";
     Layout = "_Layout";
-    ViewData["BodyClass"] = "login-background"; // Clase de fondo solo para Index
+    ViewData["BodyClass"] = "login-background";
 }
 
 <div class="custom-modal-centered">
     <div class="modal-dialog login">
         <div class="modal-content p-4">
 
+            @* Renderizamos el token antiforgery en un input oculto para que el JS lo lea *@
+            @Html.AntiForgeryToken()
+
             <!-- LOGIN -->
             <div id="login-view">
                 <h4 class="mb-3">Iniciar sesión</h4>
                 <div class="error" id="login-error" role="alert" aria-live="polite"></div>
 
-                <input id="email_login" type="email" class="form-control" placeholder="Email" autocomplete="email" />
-                <input id="password_login" type="password" class="form-control" placeholder="Password" autocomplete="current-password" />
+                <input id="email_login" type="email" class="form-control" placeholder="Email" autocomplete="email" aria-label="Email" />
+                <input id="password_login" type="password" class="form-control" placeholder="Password" autocomplete="current-password" aria-label="Contraseña" />
 
                 <div class="mt-4">
-                    <button class="btn-login w-100" id="btn-login">LOGIN</button>
+                    <button type="button" class="btn-login w-100" id="btn-login">LOGIN</button>
                 </div>
 
                 <div class="modal-footer justify-content-center">
-                    <a href="#" id="show-register" class="link-danger">¿Buscas crear una cuenta?</a>
+                    <a href="#" id="show-register" class="link-danger" role="button" aria-controls="register-view">¿Buscas crear una cuenta?</a>
                 </div>
             </div>
 
@@ -30,17 +33,17 @@
                 <h4 class="mb-3">Crear cuenta</h4>
                 <div class="error" id="register-error" role="alert" aria-live="polite"></div>
 
-                <input id="username_reg" type="text" class="form-control" placeholder="Usuario (sin espacios)" autocomplete="username" />
-                <input id="email_reg" type="email" class="form-control" placeholder="Email" autocomplete="email" />
-                <input id="password_reg" type="password" class="form-control" placeholder="Password" autocomplete="new-password" />
-                <input id="password_confirmation" type="password" class="form-control" placeholder="Confirmar Password" autocomplete="new-password" />
+                <input id="username_reg" type="text" class="form-control" placeholder="Usuario (sin espacios)" autocomplete="username" aria-label="Usuario" />
+                <input id="email_reg" type="email" class="form-control" placeholder="Email" autocomplete="email" aria-label="Email" />
+                <input id="password_reg" type="password" class="form-control" placeholder="Password" autocomplete="new-password" aria-label="Contraseña" />
+                <input id="password_confirmation" type="password" class="form-control" placeholder="Confirmar Password" autocomplete="new-password" aria-label="Confirmar contraseña" />
 
                 <div class="mt-4">
-                    <button class="btn-login w-100" id="btn-register">REGISTRAR</button>
+                    <button type="button" class="btn-login w-100" id="btn-register">REGISTRAR</button>
                 </div>
 
                 <div class="modal-footer justify-content-center">
-                    <a href="#" id="show-login" class="link-danger">¿Ya tienes cuenta? Inicia sesión</a>
+                    <a href="#" id="show-login" class="link-danger" role="button" aria-controls="login-view">¿Ya tienes cuenta? Inicia sesión</a>
                 </div>
             </div>
 
@@ -49,18 +52,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Alternar vistas
-        document.getElementById("show-register").addEventListener("click", function (e) {
-            e.preventDefault();
-            document.getElementById("login-view").classList.add("d-none");
-            document.getElementById("register-view").classList.remove("d-none");
-        });
-
-        document.getElementById("show-login").addEventListener("click", function (e) {
-            e.preventDefault();
-            document.getElementById("register-view").classList.add("d-none");
-            document.getElementById("login-view").classList.remove("d-none");
-        });
-    </script>
+    <script src="~/js/login-register.js"></script>
 }

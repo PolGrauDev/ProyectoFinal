@@ -1,82 +1,86 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ProyectoFinal.Models;
+﻿using System;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using ProyectoFinal.Models;
 
 namespace ProyectoFinal.DAL
 {
     /// <summary>
     /// Data Access Layer para operaciones relacionadas con usuarios.
-    /// Ahora usa DI para recibir el DbContext y ofrece métodos async.
+    /// Implementación async, sin silenciamiento de excepciones y con logging.
     /// </summary>
     public class UserDAL
     {
         private readonly IntercambioCulturalContext _context;
+        private readonly ILogger<UserDAL> _logger;
 
-        public UserDAL(IntercambioCulturalContext context)
+        public UserDAL(IntercambioCulturalContext context, ILogger<UserDAL> logger)
         {
-            _context = context;
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
+        /// <summary>
+        /// Obtiene un usuario por su Id.
+        /// Devuelve null si no existe.
+        /// </summary>
+        public Task<Usuario?> GetUserByIdAsync(int idUsuario)
         {
-            try
-            {
-                return _context.Usuarios
-                .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
-            }
-            catch
-            {
-                return null;
-            }
+            return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
         }
 
-        public Task<Usuario?>? GetUserByEmailAsync(string email)
+        /// <summary>
+        /// Obtiene un usuario por su email.
+        /// Devuelve null si no existe.
+        /// </summary>
+        public Task<Usuario?> GetUserByEmailAsync(string email)
         {
-            try
-            {
-                return _context.Usuarios
-                .FirstOrDefaultAsync(u => u.Email == email);
-            }
-            catch
-            {
-                return null;
-            }
-
-
+            if (string.IsNullOrWhiteSpace(email)) throw new ArgumentException("El email no puede estar vacío.", nameof(email));
+            return _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        public Task<bool>? UserNameExistsAsync(string userName)
+        /// <summary>
+        /// Comprueba si existe un nombre de usuario.
+        /// </summary>
+        public Task<bool> UserNameExistsAsync(string userName)
         {
-            try
-            {
-                return _context.Usuarios.AnyAsync(u => u.UserName == userName);
-            }
-            catch
-            {
-                return null;
-            }
+            if (string.IsNullOrWhiteSpace(userName)) throw new ArgumentException("El nombre de usuario no puede estar vacío.", nameof(userName));
+            return _context.Usuarios.AnyAsync(u => u.UserName == userName);
         }
 
-        public Task<bool>? EmailExistsAsync(string email)
+        /// <summary>
+        /// Comprueba si existe un email.
+        /// </summary>
+        public Task<bool> EmailExistsAsync(string email)
         {
-            try
-            {
-                return _context.Usuarios.AnyAsync(u => u.Email == email);
-            }
-            catch
-            {
-                return null;
-            }
+            if (string.IsNullOrWhiteSpace(email)) throw new ArgumentException("El email no puede estar vacío.", nameof(email));
+            return _context.Usuarios.AnyAsync(u => u.Email == email);
         }
 
+        /// <summary>
+        /// Crea un nuevo usuario y guarda los cambios en la base de datos.
+        /// Registra errores y relanza la excepción para que el controlador pueda manejarlos.
+        /// </summary>
         public async Task CreateUserAsync(Usuario usuario)
         {
+            if (usuario == null) throw new ArgumentNullException(nameof(usuario));
+
             try
             {
                 _context.Usuarios.Add(usuario);
                 await _context.SaveChangesAsync();
             }
-            catch { }
+            catch (DbUpdateException dbEx)
+            {
+                _logger.LogError(dbEx, "Error de BD al crear usuario (posible violación de constraints). Usuario: {Email}", usuario.Email);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inesperado al crear usuario. Usuario: {Email}", usuario.Email);
+                throw;
+            }
         }
     }
 }
