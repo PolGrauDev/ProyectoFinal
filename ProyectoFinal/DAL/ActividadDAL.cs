@@ -30,6 +30,26 @@ namespace ProyectoFinal.DAL
             }
         }
 
+        public bool ActividadExists(int id, string nombreActividad, DateOnly fechaActividad)
+        {
+            try
+            {
+                IntercambioCulturalContext dc = new IntercambioCulturalContext();
+                if (dc.Actividads.Any(a => a.IdActividad == id || (a.NomActividad == nombreActividad && a.FchActividad == fechaActividad)))
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
         public bool InsertarActividad(Actividad actividad)
         {
             try

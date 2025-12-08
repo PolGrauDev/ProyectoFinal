@@ -20,6 +20,37 @@ namespace ProyectoFinal.Controllers
             return View(model);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult CrearActividad(CrearActividadViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                ActividadDAL actividadDAL = new ActividadDAL();
+                Actividad actividad = new Actividad
+                {
+                    FkAnfitrion = model.Anfitrion.IdUsuario,
+                    //FkIdioma = model.IdiomaActividad,
+                    NomActividad = model.NomActividad,
+                    Descripcion = model.Descripcion,
+                    FchPublicacion = DateTime.Now,
+                    FchActividad = model.FchActividad,
+                    Ubicacion = model.Ubicacion,
+                    Imagen = model.Imagen
+                };
+
+                if (actividad == null)
+                    return View(model);
+
+                if(!actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad))
+                    return View(model);
+
+                actividadDAL.InsertarActividad(actividad);
+                return RedirectToAction("Index", "Home");
+            }
+            return View(model);
+        }
+
         [ValidateAntiForgeryToken]
         public IActionResult DetalleActividad()
         {

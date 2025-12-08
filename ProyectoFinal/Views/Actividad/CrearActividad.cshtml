@@ -1,7 +1,7 @@
 ﻿@using ProyectoFinal.Models.ViewModels.ActividadViewModel
 @model CrearActividadViewModel
 
-<form asp-action="CrearActividad" method="post" enctype="multipart/form-data" class="container mt-4">
+<form asp-action="CrearActividad" method="post" enctype="multipart/form-data" class="container mt-4" asp-antiforgery="true">
     <h2>Crear Nueva Actividad</h2>
     <div class="mb-3">
         <label asp-for="NomActividad" class="form-label"></label>
