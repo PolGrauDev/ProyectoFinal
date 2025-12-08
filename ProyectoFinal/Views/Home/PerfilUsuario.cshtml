@@ -1,5 +1,187 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ProyectoFinal.Models.ViewModels.PerfilUsuarioViewModel
+
 @{
+    ViewData["Title"] = "Perfil de " + (string.IsNullOrEmpty(Model.UserName) ? "usuario" : Model.UserName);
+    Layout = "_Layout";
 }
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- IZQUIERDA: perfil resumen -->
+        <aside class="col-md-3">
+            <div class="card">
+                <img src="@(string.IsNullOrEmpty(Model.ProfileImageUrl) ? Url.Content("~/img/Rajesh.webp") : Model.ProfileImageUrl)"
+                     class="card-img-top rounded-circle p-3"
+                     alt="Avatar de @(string.IsNullOrEmpty(Model.UserName) ? "usuario" : Model.UserName)"
+                     style="object-fit:cover; width:100%; height:220px;" />
+                <div class="card-body">
+                    <h5 class="card-title">@Model.UserName</h5>
+
+                    @if (!string.IsNullOrEmpty(Model.FirstName) || !string.IsNullOrEmpty(Model.LastName))
+                    {
+                        <p class="mb-1"><strong>Nombre:</strong> @Model.FirstName @Model.LastName</p>
+                    }
+
+                    @if (Model.IsOwner && !string.IsNullOrEmpty(Model.Email))
+                    {
+                        <p class="mb-1"><strong>Email:</strong> @Model.Email</p>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Address))
+                    {
+                        <p class="mb-1"><strong>Dirección:</strong> @Model.Address</p>
+                    }
+
+                    @if (Model.Languages?.Any() == true)
+                    {
+                        <p class="mb-1"><strong>Idiomas:</strong> @string.Join(", ", Model.Languages)</p>
+                    }
+
+                    @if (Model.Interests?.Any() == true)
+                    {
+                        <p class="mb-1"><strong>Intereses:</strong> @string.Join(" – ", Model.Interests)</p>
+                    }
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTRO: tabs de actividad -->
+        <section class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Actividad de @Model.UserName</h5>
+
+                    <ul class="nav nav-tabs" id="perfilTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="comentarios-tab" data-bs-toggle="tab" data-bs-target="#comentarios" type="button" role="tab">
+                                Comentarios (@Model.Comments?.Count ?? 0)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="actividades-tab" data-bs-toggle="tab" data-bs-target="#actividades" type="button" role="tab">
+                                Actividades (@Model.Activities?.Count ?? 0)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="recetas-tab" data-bs-toggle="tab" data-bs-target="#recetas" type="button" role="tab">
+                                Recetas (@Model.Recipes?.Count ?? 0)
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content mt-3">
+                        <!-- Comentarios -->
+                        <div class="tab-pane fade show active" id="comentarios" role="tabpanel">
+                            @if (Model.Comments?.Any() == true)
+                            {
+                                <ul class="list-group">
+                                    @foreach (var c in Model.Comments)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                                            <div class="ms-2 me-auto">
+                                                <div class="fw-bold small text-muted">@c.CreatedAt.ToString("g")</div>
+                                                <div class="mt-1">@c.Text</div>
+                                            </div>
+                                            <span class="badge bg-light text-dark rounded-pill">
+                                                <i class="bi bi-heart-fill text-danger me-1"></i> @c.Likes
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="text-muted">No hay comentarios.</div>
+                            }
+                        </div>
+
+                        <!-- Actividades -->
+                        <div class="tab-pane fade" id="actividades" role="tabpanel">
+                            @if (Model.Activities?.Any() == true)
+                            {
+                                <ul class="list-group">
+                                    @foreach (var a in Model.Activities)
+                                    {
+                                        <li class="list-group-item">
+                                            <a asp-controller="Activities" asp-action="Details" asp-route-id="@a.Id">@a.Title</a>
+                                            <div class="text-muted small">@a.Date.ToString("d")</div>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="text-muted">No hay actividades creadas.</div>
+                            }
+                        </div>
+
+                        <!-- Recetas -->
+                        <div class="tab-pane fade" id="recetas" role="tabpanel">
+                            @if (Model.Recipes?.Any() == true)
+                            {
+                                <ul class="list-group">
+                                    @foreach (var r in Model.Recipes)
+                                    {
+                                        <li class="list-group-item">
+                                            <a asp-controller="Recipes" asp-action="Details" asp-route-id="@r.Id">@r.Title</a>
+                                            <div class="text-muted small">Publicado: @r.PublishedAt.ToString("d")</div>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="text-muted">No hay recetas publicadas.</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DERECHA: acciones -->
+        <aside class="col-md-3">
+            @if (Model.IsOwner)
+            {
+                <div class="d-grid gap-2">
+                    <a asp-controller="Usuario" asp-action="ModificarPerfil" asp-route-id="@Model.UserId" class="btn btn-success">Modificar Perfil</a>
+
+                    <form asp-controller="Home" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-primary">Cerrar Sesión</button>
+                    </form>
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">Acciones privadas</div>
+            }
+        </aside>
+
+        <!-- Insignias -->
+        <div class="col-12 mt-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">Insignias</h6>
+                    @if (Model.Badges?.Any() == true)
+                    {
+                        <div class="d-flex flex-wrap gap-2 overflow-auto" style="max-height:150px;">
+                            @foreach (var b in Model.Badges)
+                            {
+                                <div class="badge bg-light text-dark p-2 border">
+                                    <strong>@b.Name</strong> — Nivel @b.Level
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">No hay insignias asignadas.</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

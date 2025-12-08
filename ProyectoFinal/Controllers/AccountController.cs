@@ -1,135 +1,106 @@
-﻿using ProyectoFinal.Models;
-using ProyectoFinal.DAL;
-using ProyectoFinal.Models.ViewModels;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+using ProyectoFinal.DAL;
+using ProyectoFinal.Models;
+using ProyectoFinal.Models.ViewModels;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq;
-using System;
 
 namespace ProyectoFinal.Controllers
 {
     public class AccountController : Controller
     {
-        private readonly UserDAL _userDAL;
+        private readonly UserDAL _userDal;
 
-        public AccountController(UserDAL userDAL)
+        public AccountController(UserDAL userDal)
         {
-            _userDAL = userDAL;
+            _userDal = userDal;
         }
 
-        // =========================
-        // Registro
-        // =========================
+        // POST: /Account/Login
         [HttpPost]
-        public async Task<IActionResult> Register([FromBody] RegisterViewModel dto)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login([FromBody] LoginViewModel model)
         {
-            // Validaciones de entrada
-            if (string.IsNullOrWhiteSpace(dto.UserName) || dto.UserName.Contains(' '))
-                return BadRequest("El nombre de usuario es obligatorio y no puede contener espacios");
+            if (model == null || string.IsNullOrWhiteSpace(model.Correo) || string.IsNullOrWhiteSpace(model.Password))
+                return BadRequest("Datos de login incompletos");
 
-            if (string.IsNullOrWhiteSpace(dto.Correo))
-                return BadRequest("El correo es obligatorio");
-
-            if (!IsValidEmail(dto.Correo))
-                return BadRequest("Formato de correo inválido");
-
-            if (!IsValidPassword(dto.Password))
-                return BadRequest("La contraseña debe tener entre 9 y 32 caracteres, con mayúscula, minúscula y símbolo");
-
-            // Unicidad en BD
-            if (await _userDAL.UserNameExistsAsync(dto.UserName))
-                return BadRequest("El nombre de usuario ya está registrado");
-
-            if (await _userDAL.EmailExistsAsync(dto.Correo))
-                return BadRequest("El correo ya está registrado");
-
-            // Generar sal de 128 bits
-            byte[] salt = new byte[16];
-            using (var rng = RandomNumberGenerator.Create())
-                rng.GetBytes(salt);
-
-            // Hash SHA-256 (password + salt)
-            byte[] passwordBytes = Encoding.UTF8.GetBytes(dto.Password);
-            byte[] combined = new byte[passwordBytes.Length + salt.Length];
-            Buffer.BlockCopy(passwordBytes, 0, combined, 0, passwordBytes.Length);
-            Buffer.BlockCopy(salt, 0, combined, passwordBytes.Length, salt.Length);
-
-            byte[] hash;
-            using (var sha256 = SHA256.Create())
-                hash = sha256.ComputeHash(combined);
-
-            var newUser = new Usuario
-            {
-                UserName = dto.UserName,
-                Email = dto.Correo,
-                PasswordHash = hash,
-                PasswordSalt = salt,
-                FchCreacion = DateTime.UtcNow
-            };
-
-            await _userDAL.CreateUserAsync(newUser);
-
-            // Sesión
-            HttpContext.Session.SetInt32("IdUsuario", newUser.IdUsuario);
-            HttpContext.Session.SetString("Controls", "false");
-
-            return Ok();
-        }
-
-        // =========================
-        // Login
-        // =========================
-        [HttpPost]
-        public async Task<IActionResult> Login([FromBody] LoginViewModel dto)
-        {
-            if (string.IsNullOrWhiteSpace(dto.Correo) || string.IsNullOrWhiteSpace(dto.Password))
-                return BadRequest("Faltan datos de login");
-
-            var user = await _userDAL.GetUserByEmailAsync(dto.Correo);
-
+            var user = await _userDal.GetUserByEmailAsync(model.Correo);
             if (user == null)
-                return BadRequest("Correo no registrado");
+                return BadRequest("Usuario no encontrado");
 
-            // Recalcular hash
-            byte[] passwordBytes = Encoding.UTF8.GetBytes(dto.Password);
-            byte[] combined = new byte[passwordBytes.Length + user.PasswordSalt.Length];
-            Buffer.BlockCopy(passwordBytes, 0, combined, 0, passwordBytes.Length);
-            Buffer.BlockCopy(user.PasswordSalt, 0, combined, passwordBytes.Length, user.PasswordSalt.Length);
-
-            byte[] hash;
-            using (var sha256 = SHA256.Create())
-                hash = sha256.ComputeHash(combined);
-
-            if (!hash.SequenceEqual(user.PasswordHash))
+            // Validar contraseña con hash + salt
+            if (!VerifyPassword(model.Password, user.PasswordHash, user.PasswordSalt))
                 return BadRequest("Combinación email/contraseña inválida");
 
+            var isComplete = await _userDal.IsProfileCompleteAsync(user.IdUsuario);
+
             HttpContext.Session.SetInt32("IdUsuario", user.IdUsuario);
-            HttpContext.Session.SetString("Controls", "false");
+            HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
+            HttpContext.Session.SetString("Controls", isComplete ? "true" : "false");
 
-            return Ok();
+            // Devuelve JSON para que login-register.js decida redirección
+            return Json(new { profileComplete = isComplete, id = user.IdUsuario });
         }
 
-        // =========================
-        // Utilidades privadas
-        // =========================
-        private bool IsValidEmail(string email)
+        // POST: /Account/Register
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register([FromBody] RegisterViewModel model)
         {
-            try
+            if (model == null || string.IsNullOrWhiteSpace(model.UserName) ||
+                string.IsNullOrWhiteSpace(model.Correo) || string.IsNullOrWhiteSpace(model.Password))
+                return BadRequest("Datos de registro incompletos");
+
+            if (await _userDal.UserNameExistsAsync(model.UserName))
+                return BadRequest("Nombre de usuario ya existe");
+
+            if (await _userDal.EmailExistsAsync(model.Correo))
+                return BadRequest("Email ya registrado");
+
+            // Generar hash + salt (SHA256 + salt de 128 bits)
+            CreatePasswordHash(model.Password, out byte[] hash, out byte[] salt);
+
+            var usuario = new Usuario
             {
-                var addr = new System.Net.Mail.MailAddress(email);
-                return addr.Address == email;
-            }
-            catch { return false; }
+                UserName = model.UserName,
+                Email = model.Correo,
+                PasswordHash = hash,
+                PasswordSalt = salt,
+                FchCreacion = System.DateTime.Now
+            };
+
+            await _userDal.CreateUserAsync(usuario);
+
+            var isComplete = await _userDal.IsProfileCompleteAsync(usuario.IdUsuario);
+
+            HttpContext.Session.SetInt32("IdUsuario", usuario.IdUsuario);
+            HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
+            HttpContext.Session.SetString("Controls", isComplete ? "true" : "false");
+
+            return Json(new { profileComplete = isComplete, id = usuario.IdUsuario });
         }
 
-        private bool IsValidPassword(string password)
+        // Helpers para hash de contraseña
+        private static void CreatePasswordHash(string password, out byte[] hash, out byte[] salt)
         {
-            // 9-32 chars, al menos una mayúscula, una minúscula y un símbolo
-            var re = new System.Text.RegularExpressions.Regex(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{9,32}$");
-            return re.IsMatch(password ?? string.Empty);
+            // Generar salt de 128 bits (16 bytes)
+            salt = new byte[16];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(salt);
+
+            // Calcular hash SHA256 con el salt como clave de HMAC
+            using var hmac = new HMACSHA256(salt);
+            hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
+        }
+
+        private static bool VerifyPassword(string password, byte[] storedHash, byte[] storedSalt)
+        {
+            using var hmac = new HMACSHA256(storedSalt);
+            var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return computedHash.SequenceEqual(storedHash);
         }
     }
 }

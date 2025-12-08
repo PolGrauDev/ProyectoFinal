@@ -42,7 +42,6 @@
         if (showRegister) {
             showRegister.addEventListener('click', function (e) {
                 e.preventDefault();
-                console.log("show-register clicado");
                 loginView.classList.add('d-none');
                 registerView.classList.remove('d-none');
                 setError('login-error', '');
@@ -52,7 +51,6 @@
         if (showLogin) {
             showLogin.addEventListener('click', function (e) {
                 e.preventDefault();
-                console.log("show-login clicado");
                 registerView.classList.add('d-none');
                 loginView.classList.remove('d-none');
                 setError('register-error', '');
@@ -82,15 +80,21 @@
                             'Content-Type': 'application/json',
                             'RequestVerificationToken': token || ''
                         },
-                        body: JSON.stringify({ correo: email, password })
+                        body: JSON.stringify({ Correo: email, Password: password })
                     });
                     if (res.ok) {
-                        window.location.href = '/Home/Main';
+                        const data = await res.json().catch(() => null);
+                        if (data && data.profileComplete === false) {
+                            window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
+                        } else {
+                            window.location.href = '/Home/Main';
+                        }
                     } else {
                         const text = await res.text();
                         setError('login-error', text || 'Combinación email/contraseña inválida');
                     }
-                } catch {
+                } catch (err) {
+                    console.error(err);
                     setError('login-error', 'Error de conexión con el servidor');
                 }
             });
@@ -136,15 +140,21 @@
                             'Content-Type': 'application/json',
                             'RequestVerificationToken': token || ''
                         },
-                        body: JSON.stringify({ userName, correo: email, password })
+                        body: JSON.stringify({ UserName: userName, Correo: email, Password: password })
                     });
                     if (res.ok) {
-                        window.location.href = '/Home/Main';
+                        const data = await res.json().catch(() => null);
+                        if (data && data.profileComplete === false) {
+                            window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
+                        } else {
+                            window.location.href = '/Home/Main';
+                        }
                     } else {
                         const text = await res.text();
                         setError('register-error', text || 'Error en el registro');
                     }
-                } catch {
+                } catch (err) {
+                    console.error(err);
                     setError('register-error', 'Error de conexión con el servidor');
                 }
             });
