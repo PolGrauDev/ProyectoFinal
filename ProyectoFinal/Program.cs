@@ -20,6 +20,7 @@ builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
 
 // Registrar UserDAL
 builder.Services.AddScoped<UserDAL>();
+builder.Services.AddScoped<ActividadDAL>();
 
 // Configuración de sesión
 builder.Services.AddDistributedMemoryCache();

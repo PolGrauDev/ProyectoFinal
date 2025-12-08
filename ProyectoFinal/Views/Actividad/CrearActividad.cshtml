@@ -1,0 +1,33 @@
+﻿@using ProyectoFinal.Models.ViewModels.ActividadViewModel
+@model CrearActividadViewModel
+
+<form asp-action="CrearActividad" method="post" enctype="multipart/form-data" class="container mt-4">
+    <h2>Crear Nueva Actividad</h2>
+    <div class="mb-3">
+        <label asp-for="NomActividad" class="form-label"></label>
+        <input asp-for="NomActividad" class="form-control" />
+        <span asp-validation-for="NomActividad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FchActividad" class="form-label"></label>
+        <input asp-for="FchActividad" type="date" class="form-control" />
+        <span asp-validation-for="FchActividad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="IdiomaActividad" class="form-label">Idioma</label>
+        <select asp-for="IdiomaActividad" class="form-control">
+            @foreach (Idioma idioma in Model.IdiomaActividad)
+            {
+                <option value="@idioma.IdIdioma">@idioma.Idioma1</option>
+            }
+        </select>
+        <span asp-validation-for="IdiomaActividad" class="text-danger"></span>
+    </div>
+    <div class="mb-12">
+        <label asp-for="Descripcion" class="form-label">Descripción</label>
+        <textarea asp-for="Descripcion" class="form-control"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Crear Actividad</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+</form>

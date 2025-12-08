@@ -17,6 +17,43 @@ namespace ProyectoFinal.DAL
             _context = context;
         }
 
+        public UserDAL() { }
+
+        public List<Usuario> GetParticipantesActividad(int idActividad)
+        {
+            try
+            {
+                List<ActividadUsuario> AU = _context.ActividadUsuarios.Where(acu => acu.FkActividad == idActividad).ToList();
+
+                List<Usuario> participantes = new List<Usuario>();
+
+                foreach (var au in AU)
+                {
+                    participantes = _context.Usuarios.Where(u => u.IdUsuario == au.FkUsuario).ToList();
+                }
+
+                return participantes;
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public Usuario GetUserByID(int id)
+        {
+            try
+            { 
+                Usuario usuario = _context.Usuarios.Where(u => u.IdUsuario == id).FirstOrDefault();
+
+                return usuario;
+            }
+            catch 
+            {
+                return null;
+            }
+        }
+
         public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
         {
             try

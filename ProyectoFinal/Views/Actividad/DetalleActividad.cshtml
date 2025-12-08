@@ -1,0 +1,52 @@
+﻿@using ProyectoFinal.Models.ViewModels.ActividadViewModel
+@model DetalleActividadViewModel
+
+
+<main class="actividad-detalle">
+
+    <!-- Imagen principal del museo -->
+    <section class="hero-museo">
+        <img src="@Model.actividadVM.Imagen" alt="Sala del museo" class="hero-img">
+    </section>
+
+    <!-- Tarjeta lateral con información del evento -->
+    <section class="info-actividad">
+        <div class="actividad-card">
+
+            <h2 class="titulo-actividad">@Model.actividadVM.NomActividad</h2>
+
+            <div class="actividad-datos">
+                <p><i class="icono grupo"></i> 10 personas</p>
+                <p><i class="icono tiempo"></i> 120 minutos</p>
+            </div>
+
+            <div class="actividad-usuario">
+                <img src="@Model.AnfitrionVM.FotoPerfil" alt="Foto del usuario" class="usuario-img">
+                <span class="usuario-nombre">@Model.AnfitrionVM.UserName</span>
+            </div>
+
+            <p class="actividad-descripcion">
+                @Model.actividadVM.Descripcion
+            </p>
+
+        </div>
+    </section>
+
+    <!-- Sección inferior con ubicación e idioma -->
+    <section class="actividad-info-extra">
+
+        <div class="info-ubicacion">
+            <i class="icono ubicacion"></i>
+            <span>@Model.actividadVM.Ubicacion</span>
+        </div>
+
+        <div class="info-idioma">
+            <i class="icono idioma"></i>
+            <span>@Model.IdiomaVM.Idioma1</span>
+        </div>
+
+        <button class="btn-chat">Chat Grupal</button>
+
+    </section>
+
+</main>
