@@ -7,9 +7,11 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
     public class CrearActividadViewModel
     {
         public Usuario Anfitrion { get; set; }
+        
+        public List<Idioma> IdiomasDisponibles { get; set; }
 
         [Required(ErrorMessage = "Elegir un Idioma es obligatorio")]
-        public List<Idioma> IdiomaActividad { get; set; }
+        public int FkIdioma { get; set; }
 
         [Required(ErrorMessage = "Elegir un Nombre es obligatorio")]
         [StringLength(20)]
@@ -25,7 +27,6 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         public DateTime FchPublicacion { get; set; }
 
         [Required(ErrorMessage = "Elegir una Fecha es obligatorio")]
-        [Display(Name = "Fecha de la Actividad")]
         public DateOnly FchActividad { get; set; }
 
         [Required(ErrorMessage = "Elegir una Ubicación es obligatorio")]
@@ -34,7 +35,10 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         public string Ubicacion { get; set; }
 
         [StringLength(60)]
-        [Unicode(false)]
-        public string Imagen { get; set; }
+        public string ImagenActividadURL { get; set; }
+
+        [Required(ErrorMessage = "La Imagen es obligatoria")]
+        [Display(Name = "Imagen Actividad")]
+        public IFormFile ImagenActividad { get; set; }
     }
 }

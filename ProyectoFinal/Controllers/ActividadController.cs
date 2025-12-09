@@ -23,47 +23,61 @@ namespace ProyectoFinal.Controllers
             return View();
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpGet]
         public IActionResult CrearActividad()
         {
-            List<Idioma> idioma = _idiomaDAL.GetAllIdiomas();
-
             CrearActividadViewModel model = new CrearActividadViewModel();
 
-            model.IdiomaActividad = idioma;
-
+            model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+            model.FchActividad = DateOnly.FromDateTime(DateTime.Now);
             return View(model);
         }
 
-        
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CrearActividad(CrearActividadViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                Actividad actividad = new Actividad
+                model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+                model.FchActividad = DateOnly.FromDateTime(DateTime.Now);
+                return View(model);
+            }
+
+            if(model.ImagenActividad != null)
+            {
+                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/actividades");
+                var uniqueFileName = Guid.NewGuid().ToString() + "_" + model.ImagenActividad.FileName;
+                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                {
+                    model.ImagenActividad.CopyTo(fileStream);
+                }
+                model.ImagenActividadURL = "/images/actividades/" + uniqueFileName;
+            }
+            else { return View(model); }
+
+            if(model.Ubicacion == null)
+                return View(model);
+
+            Actividad actividad = new Actividad
                 {
                     FkAnfitrion = model.Anfitrion.IdUsuario,
-                    //FkIdioma = model.IdiomaActividad,
+                    FkIdioma = model.FkIdioma,
                     NomActividad = model.NomActividad,
                     Descripcion = model.Descripcion,
                     FchPublicacion = DateTime.Now,
                     FchActividad = model.FchActividad,
                     Ubicacion = model.Ubicacion,
-                    Imagen = model.Imagen
+                    Imagen = model.ImagenActividadURL
                 };
 
-                if (actividad == null)
-                    return View(model);
+            if(_actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad)
+                || actividad == null)
+                return View(model);
 
-                //if(!actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad))
-                //    return View(model);
-
-                //actividadDAL.InsertarActividad(actividad);
-                //return RedirectToAction("Index", "Home");
-            }
-            return View(model);
+            _actividadDAL.InsertarActividad(actividad);
+            return RedirectToAction("Index", "Home");
         }
 
         [ValidateAntiForgeryToken]
