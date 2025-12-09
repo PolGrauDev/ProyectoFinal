@@ -1,18 +1,23 @@
-﻿using ProyectoFinal.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using ProyectoFinal.Models;
 
 namespace ProyectoFinal.DAL
 {
     public class IdiomaDAL
     {
-        public Idioma GetIdiomaByID(int id)
+        private readonly IntercambioCulturalContext _context;
+
+        public IdiomaDAL(IntercambioCulturalContext context)
+        {
+            _context = context;
+        }
+
+        public Task<Idioma>? GetIdiomaByID(int id)
         {
             try 
             {
-                IntercambioCulturalContext dc = new IntercambioCulturalContext();
+                return _context.Idiomas.FirstOrDefaultAsync(i => i.IdIdioma == id);
 
-                Idioma idioma = dc.Idiomas.Where(i => i.IdIdioma == id).FirstOrDefault();
-
-                return idioma;
             }
             catch 
             {
@@ -24,13 +29,14 @@ namespace ProyectoFinal.DAL
         {
             try
             {
-                IntercambioCulturalContext dc = new IntercambioCulturalContext();
-                List<Idioma> idiomas = dc.Idiomas.ToList();
+                List<Idioma> idiomas = new List<Idioma>();
+                idiomas = _context.Idiomas.ToList();
+
                 return idiomas;
             }
             catch
             {
-                return new List<Idioma>();
+                return null;
             }
         }
     }

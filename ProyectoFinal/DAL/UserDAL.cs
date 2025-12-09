@@ -40,20 +40,6 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        public Usuario GetUserByID(int id)
-        {
-            try
-            { 
-                Usuario usuario = _context.Usuarios.Where(u => u.IdUsuario == id).FirstOrDefault();
-
-                return usuario;
-            }
-            catch 
-            {
-                return null;
-            }
-        }
-
         public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
         {
             try

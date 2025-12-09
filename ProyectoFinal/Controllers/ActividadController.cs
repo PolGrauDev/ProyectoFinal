@@ -7,26 +7,41 @@ namespace ProyectoFinal.Controllers
 {
     public class ActividadController : Controller
     {
+        private readonly ActividadDAL _actividadDAL;
+        private readonly IdiomaDAL _idiomaDAL;
+        private readonly UserDAL _userDAL;
+
+        public ActividadController(ActividadDAL actividadDAL, IdiomaDAL idiomaDAL, UserDAL userDAL)
+        {
+            _actividadDAL = actividadDAL;
+            _idiomaDAL = idiomaDAL;
+            _userDAL = userDAL;
+        }
+
         public IActionResult Index()
         {
             return View();
         }
 
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult CrearActividad()
         {
-            IdiomaDAL idiomaDAL = new IdiomaDAL();
-            var model = idiomaDAL.GetAllIdiomas();
+            List<Idioma> idioma = _idiomaDAL.GetAllIdiomas();
+
+            CrearActividadViewModel model = new CrearActividadViewModel();
+
+            model.IdiomaActividad = idioma;
+
             return View(model);
         }
 
-        [HttpPost]
+        
         [ValidateAntiForgeryToken]
         public IActionResult CrearActividad(CrearActividadViewModel model)
         {
             if (ModelState.IsValid)
             {
-                ActividadDAL actividadDAL = new ActividadDAL();
                 Actividad actividad = new Actividad
                 {
                     FkAnfitrion = model.Anfitrion.IdUsuario,
@@ -42,38 +57,34 @@ namespace ProyectoFinal.Controllers
                 if (actividad == null)
                     return View(model);
 
-                if(!actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad))
-                    return View(model);
+                //if(!actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad))
+                //    return View(model);
 
-                actividadDAL.InsertarActividad(actividad);
-                return RedirectToAction("Index", "Home");
+                //actividadDAL.InsertarActividad(actividad);
+                //return RedirectToAction("Index", "Home");
             }
             return View(model);
         }
 
         [ValidateAntiForgeryToken]
-        public IActionResult DetalleActividad()
+        public async Task<IActionResult> DetalleActividad()
         {
-            ActividadDAL actividadDAL = new ActividadDAL();
 
-            Actividad actividad = actividadDAL.GetActividadByID(1);
+            Actividad actividad = await _actividadDAL.GetActividadByID(1);
             if (actividad == null)
                 return RedirectToAction("Index", "Home");
 
-            IdiomaDAL idiomaDaL = new IdiomaDAL();
-
-            Idioma idioma = idiomaDaL.GetIdiomaByID(actividad.FkIdioma);
+            Idioma idioma = await _idiomaDAL.GetIdiomaByID(actividad.FkIdioma);
             if (idioma == null)
                 return RedirectToAction("Index", "Home");
 
-            UserDAL userDAL = new UserDAL();
 
-            Usuario Anfitrion = userDAL.GetUserByID(actividad.FkAnfitrion);
+            Usuario Anfitrion = await _userDAL.GetUserByIdAsync(actividad.FkAnfitrion);
             if (Anfitrion == null)
                 return RedirectToAction("Index", "Home");
 
             List<Usuario> participantes = new List<Usuario>(); 
-            participantes = userDAL.GetParticipantesActividad(actividad.IdActividad);
+            participantes = _userDAL.GetParticipantesActividad(actividad.IdActividad);
 
             DetalleActividadViewModel model = new DetalleActividadViewModel();
             model.actividadVM = actividad;
