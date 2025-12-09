@@ -11,7 +11,10 @@
         <!-- IZQUIERDA: perfil resumen -->
         <aside class="col-md-3">
             <div class="card">
-                <img src="@(Model.ProfileImageUrl ?? Url.Content("~/img/default-avatar.png"))" class="card-img-top rounded-circle p-3" alt="Avatar de @Model.UserName" style="object-fit:cover; width:220px; height:220px; margin:auto;" />
+                <img src="@(Model.ProfileImageUrl ?? Url.Content("~/img/default-avatar.png"))"
+                     class="card-img-top rounded-circle p-3"
+                     alt="Avatar de @Model.UserName"
+                     style="object-fit:cover; width:220px; height:220px; margin:auto;" />
                 <div class="card-body">
                     <h5 class="card-title">@Model.UserName</h5>
                     <p class="mb-1"><strong>Nombre:</strong> @Model.UserName</p>
@@ -45,7 +48,6 @@
                 <div class="card-body">
                     <h5 class="card-title">Actividad de @Model.UserName</h5>
 
-                    <!-- Botón que abre modal -->
                     <button type="button" class="btn btn-outline-primary mb-3" data-bs-toggle="modal" data-bs-target="#perfilModal">
                         Ver detalles
                     </button>
@@ -61,13 +63,19 @@
                                 <div class="modal-body">
                                     <ul class="nav nav-tabs" id="perfilTabs" role="tablist">
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link active" id="comentarios-tab" data-bs-toggle="tab" data-bs-target="#comentarios" type="button" role="tab" aria-controls="comentarios" aria-selected="true">Comentarios (@Model.Comments?.Count ?? 0)</button>
+                                            <button class="nav-link active" id="comentarios-tab" data-bs-toggle="tab" data-bs-target="#comentarios" type="button" role="tab" aria-controls="comentarios" aria-selected="true">
+                                                Comentarios (@(Model.Comments?.Count ?? 0))
+                                            </button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" id="actividades-tab" data-bs-toggle="tab" data-bs-target="#actividades" type="button" role="tab" aria-controls="actividades" aria-selected="false">Actividades (@Model.Activities?.Count ?? 0)</button>
+                                            <button class="nav-link" id="actividades-tab" data-bs-toggle="tab" data-bs-target="#actividades" type="button" role="tab" aria-controls="actividades" aria-selected="false">
+                                                Actividades (@(Model.Activities?.Count ?? 0))
+                                            </button>
                                         </li>
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" id="recetas-tab" data-bs-toggle="tab" data-bs-target="#recetas" type="button" role="tab" aria-controls="recetas" aria-selected="false">Recetas (@Model.Recipes?.Count ?? 0)</button>
+                                            <button class="nav-link" id="recetas-tab" data-bs-toggle="tab" data-bs-target="#recetas" type="button" role="tab" aria-controls="recetas" aria-selected="false">
+                                                Recetas (@(Model.Recipes?.Count ?? 0))
+                                            </button>
                                         </li>
                                     </ul>
 
