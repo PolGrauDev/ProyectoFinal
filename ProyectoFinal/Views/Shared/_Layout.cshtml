@@ -35,7 +35,7 @@
             <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap">
 
                 <!-- Botón menú lateral -->
-                @if (isLoggedIn)
+                @if (isLoggedIn && profileComplete == "true")
                 {
                     var togglerAttrs = controlsFlag == "blocked"
                     ? "disabled aria-disabled=\"true\" title=\"Completa tu perfil para navegar\"" : "";
@@ -61,7 +61,7 @@
                 }
 
                 <!-- Dropdown usuario -->
-                @if (isLoggedIn)
+                @if (isLoggedIn && profileComplete == "true")
                 {
                     <div class="dropdown user-dropdown ms-auto">
                         <a class="btn btn-outline-light dropdown-toggle d-flex align-items-center"

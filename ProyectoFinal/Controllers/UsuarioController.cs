@@ -7,6 +7,7 @@ using ProyectoFinal.Models.ViewModels;
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace ProyectoFinal.Controllers
 {
@@ -46,6 +47,15 @@ namespace ProyectoFinal.Controllers
             var user = await _userDal.GetUserByIdAsync(id);
             if (user == null) return NotFound();
 
+            var sessionUserName = HttpContext.Session.GetString("UserName");
+            var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
+
+            // Validación: el usuario en sesión debe coincidir con el del modelo
+            if (!isLoggedIn || user.UserName != sessionUserName)
+            {
+                return RedirectToAction("Main", "Home");
+            }
+
             var vm = new ModificarPerfilViewModel
             {
                 IdUsuario = user.IdUsuario,
@@ -72,6 +82,15 @@ namespace ProyectoFinal.Controllers
         {
             try
             {
+                var sessionUserName = HttpContext.Session.GetString("UserName");
+                var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
+
+                // Validación: el usuario en sesión debe coincidir con el del modelo
+                if (!isLoggedIn || model.UserName != sessionUserName)
+                {
+                    return RedirectToAction("Main", "Home");
+                }
+
                 // Validar edad mínima
                 if (model.FchNacim.HasValue)
                 {
