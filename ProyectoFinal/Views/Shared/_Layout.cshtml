@@ -11,7 +11,7 @@
     var profileComplete = Context.Session.GetString("ProfileComplete") ?? "false";
 
     // Imagen de perfil desde sesión o fallback Rajesh.webp
-    string profileUrl = Context.Session.GetString("ProfileImageUrl") ?? Url.Content("~/img/Rajesh.webp");
+    string profileUrl = Context.Session.GetString("ProfileImageUrl");
 
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
