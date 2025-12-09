@@ -11,7 +11,7 @@
         <!-- IZQUIERDA: perfil resumen -->
         <aside class="col-md-3">
             <div class="card">
-                <img src="@(Model.ProfileImageUrl ?? Url.Content("~/img/default-avatar.png"))" class="card-img-top rounded-circle p-3" alt="Avatar de @Model.UserName" style="object-fit:cover; width:100%; height:220px;" />
+                <img src="@(Model.ProfileImageUrl ?? Url.Content("~/img/default-avatar.png"))" class="card-img-top rounded-circle p-3" alt="Avatar de @Model.UserName" style="object-fit:cover; width:220px; height:220px; margin:auto;" />
                 <div class="card-body">
                     <h5 class="card-title">@Model.UserName</h5>
                     <p class="mb-1"><strong>Nombre:</strong> @Model.UserName</p>

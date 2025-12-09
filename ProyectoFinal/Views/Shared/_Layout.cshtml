@@ -10,6 +10,7 @@
     var controlsFlag = Context.Session.GetString("Controls") ?? "blocked"; // default blocked
     var profileComplete = Context.Session.GetString("ProfileComplete") ?? "false";
 
+    // Imagen de perfil desde sesión o fallback Rajesh.webp
     string profileUrl = Context.Session.GetString("ProfileImageUrl") ?? Url.Content("~/img/Rajesh.webp");
 
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
@@ -33,6 +34,7 @@
         <nav class="navbar navbar-expand-lg navbar-dark bg-red fixed-top">
             <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap">
 
+                <!-- Botón menú lateral -->
                 @if (isLoggedIn)
                 {
                     var togglerAttrs = controlsFlag == "blocked"
@@ -44,10 +46,12 @@
                     </button>
                 }
 
+                <!-- Logo -->
                 <a class="brand-title" asp-area="" asp-controller="Home" asp-action="Main">
                     <img class="brand-img" src="~/img/Logo.png" alt="Intercambio cultural entre culturas" />
                 </a>
 
+                <!-- Buscador -->
                 @if (isLoggedIn && profileComplete == "true")
                 {
                     <form class="search-form mx-auto flex-grow-1" role="search" aria-label="Buscar">
@@ -56,6 +60,7 @@
                     </form>
                 }
 
+                <!-- Dropdown usuario -->
                 @if (isLoggedIn)
                 {
                     <div class="dropdown user-dropdown ms-auto">
@@ -65,12 +70,10 @@
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end bg-red text-white" aria-labelledby="userDropdown">
                             <li>
-                                <div class="dropdown-item p-0">
-                                    <a class="btn btn-primary w-100 mb-2 btn-sm"
-                                       asp-controller="Usuario" asp-action="PerfilUsuario" asp-route-id="@(sessionId ?? 0)">
-                                        Ver Perfil
-                                    </a>
-                                </div>
+                                <a class="btn btn-primary w-100 mb-2 btn-sm"
+                                   asp-controller="Usuario" asp-action="PerfilUsuario" asp-route-id="@(sessionId ?? 0)">
+                                    Ver Perfil
+                                </a>
                             </li>
                             <li>
                                 <form asp-controller="Home" asp-action="Logout" method="post" class="dropdown-item p-0">
@@ -85,6 +88,7 @@
         </nav>
     </header>
 
+    <!-- Menú lateral -->
     @if (isLoggedIn)
     {
         <div class="offcanvas offcanvas-start bg-red text-white" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
@@ -125,7 +129,7 @@
         </div>
     }
 
-    <!-- Contenedor scrollable entre navbar fija y footer fijo -->
+    <!-- Contenedor scrollable -->
     <main role="main" id="content-shell">
         <div class="container py-3">
             @RenderBody()

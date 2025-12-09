@@ -1,9 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using ProyectoFinal.Interfaces;
 using ProyectoFinal.Models;
+using ProyectoFinal.Models.ViewModels;
 
 namespace ProyectoFinal.DAL
 {
@@ -22,19 +26,15 @@ namespace ProyectoFinal.DAL
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        /// <summary>
-        /// Obtiene un usuario por su Id.
-        /// Devuelve null si no existe.
-        /// </summary>
+        // -------------------
+        // Métodos básicos
+        // -------------------
+
         public Task<Usuario?> GetUserByIdAsync(int idUsuario)
         {
             return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
         }
 
-        /// <summary>
-        /// Obtiene un usuario por su email.
-        /// Devuelve null si no existe.
-        /// </summary>
         public Task<Usuario?> GetUserByEmailAsync(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -43,9 +43,6 @@ namespace ProyectoFinal.DAL
             return _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        /// <summary>
-        /// Comprueba si existe un nombre de usuario.
-        /// </summary>
         public Task<bool> UserNameExistsAsync(string userName)
         {
             if (string.IsNullOrWhiteSpace(userName))
@@ -54,9 +51,6 @@ namespace ProyectoFinal.DAL
             return _context.Usuarios.AnyAsync(u => u.UserName == userName);
         }
 
-        /// <summary>
-        /// Comprueba si existe un email.
-        /// </summary>
         public Task<bool> EmailExistsAsync(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -65,9 +59,6 @@ namespace ProyectoFinal.DAL
             return _context.Usuarios.AnyAsync(u => u.Email == email);
         }
 
-        /// <summary>
-        /// Crea un nuevo usuario y guarda los cambios en la base de datos.
-        /// </summary>
         public async Task CreateUserAsync(Usuario usuario)
         {
             if (usuario == null) throw new ArgumentNullException(nameof(usuario));
@@ -89,9 +80,6 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        /// <summary>
-        /// Actualiza la información de un usuario existente.
-        /// </summary>
         public async Task UpdateUserAsync(Usuario usuario)
         {
             if (usuario == null) throw new ArgumentNullException(nameof(usuario));
@@ -113,10 +101,6 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        /// <summary>
-        /// Verifica si un perfil de usuario está completo.
-        /// Campos críticos: Email, FchNacim, FkPaisOrigen, FkPaisResidencia.
-        /// </summary>
         public Task<bool> IsProfileCompleteAsync(int idUsuario)
         {
             return _context.Usuarios
@@ -126,6 +110,120 @@ namespace ProyectoFinal.DAL
                               u.FkPaisOrigen != null &&
                               u.FkPaisResidencia != null))
                 .FirstOrDefaultAsync();
+        }
+
+        // -------------------
+        // Métodos adicionales trasladados del Controller
+        // -------------------
+
+        public async Task<List<SelectListItem>> GetCountriesAsync()
+        {
+            return await _context.Pais
+                .Select(p => new SelectListItem { Value = p.IdPais.ToString(), Text = p.Pais })
+                .ToListAsync();
+        }
+
+        public async Task<List<SelectListItem>> GetLanguagesAsync()
+        {
+            return await _context.Idiomas
+                .Select(l => new SelectListItem { Value = l.IdIdioma.ToString(), Text = l.Idioma1 })
+                .ToListAsync();
+        }
+
+        public async Task<int[]> GetUserLanguageIdsAsync(int userId)
+        {
+            return await _context.IdiomaUsuarios
+                .Where(ui => ui.FkUsuario == userId)
+                .Select(ui => ui.FkIdioma)
+                .ToArrayAsync();
+        }
+
+        public async Task UpdateUserLanguagesAsync(int userId, int[] selectedLanguageIds)
+        {
+            var validLanguageIds = await _context.Idiomas.Select(i => i.IdIdioma).ToListAsync();
+            var existing = _context.IdiomaUsuarios.Where(ui => ui.FkUsuario == userId);
+            _context.IdiomaUsuarios.RemoveRange(existing);
+
+            foreach (var idIdioma in selectedLanguageIds)
+            {
+                if (validLanguageIds.Contains(idIdioma))
+                {
+                    _context.IdiomaUsuarios.Add(new IdiomaUsuario
+                    {
+                        FkUsuario = userId,
+                        FkIdioma = idIdioma
+                    });
+                }
+            }
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<PerfilUsuarioViewModel?> GetPerfilUsuarioAsync(int idUsuario, int? sessionUserId)
+        {
+            var user = await GetUserByIdAsync(idUsuario);
+            if (user == null) return null;
+
+            return new PerfilUsuarioViewModel
+            {
+                UserId = user.IdUsuario,
+                UserName = user.UserName ?? string.Empty,
+                Email = user.Email ?? string.Empty,
+                Address = "",
+                ProfileImageUrl = string.IsNullOrEmpty(user.FotoPerfil) ? "/img/Rajesh.webp" : user.FotoPerfil,
+                IsOwner = sessionUserId == user.IdUsuario,
+
+                Languages = await _context.IdiomaUsuarios
+                    .Where(ui => ui.FkUsuario == idUsuario)
+                    .Select(ui => ui.FkIdiomaNavigation.Idioma1)
+                    .ToListAsync(),
+
+                Interests = await _context.UsuarioInteres
+                    .Where(ui => ui.FkUsuario == idUsuario)
+                    .Select(ui => ui.FkInteresNavigation.NomInteres)
+                    .ToListAsync(),
+
+                Comments = await _context.Comentarios
+                    .Where(c => c.FkUsuario == idUsuario)
+                    .Select(c => new CommentViewModel
+                    {
+                        Id = c.IdComentario,
+                        Text = c.Comentario1,
+                        Likes = c.NumLikes ?? 0,
+                        CreatedAt = DateTime.Now
+                    })
+                    .ToListAsync(),
+
+                Activities = await _context.Actividads
+                    .Where(a => a.FkAnfitrion == idUsuario)
+                    .OrderByDescending(a => a.FchActividad)
+                    .Select(a => new ActivityLinkViewModel
+                    {
+                        Id = a.IdActividad,
+                        Title = a.NomActividad,
+                        Date = a.FchActividad.ToDateTime(TimeOnly.MinValue)
+                    })
+                    .ToListAsync(),
+
+                Recipes = await _context.Receta
+                    .Where(r => r.FkAutorReceta == idUsuario)
+                    .OrderByDescending(r => r.FechaPublicacion)
+                    .Select(r => new RecipeLinkViewModel
+                    {
+                        Id = r.IdReceta,
+                        Title = r.NomReceta,
+                        PublishedAt = r.FechaPublicacion.ToDateTime(TimeOnly.MinValue)
+                    })
+                    .ToListAsync(),
+
+                Badges = await _context.UsuarioMedallas
+                    .Where(um => um.FkUsuario == idUsuario)
+                    .Select(um => new BadgeViewModel
+                    {
+                        Name = um.FkMedallaNavigation.NombreMedalla,
+                        Level = um.FkMedallaNavigation.NivelMedalla
+                    })
+                    .ToListAsync()
+            };
         }
 
         // Implementación de IUserRepository

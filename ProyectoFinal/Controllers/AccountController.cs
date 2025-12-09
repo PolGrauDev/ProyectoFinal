@@ -38,8 +38,21 @@ namespace ProyectoFinal.Controllers
             var isComplete = await _userDal.IsProfileCompleteAsync(user.IdUsuario);
 
             HttpContext.Session.SetInt32("IdUsuario", user.IdUsuario);
+            HttpContext.Session.SetString("UserName", user.UserName ?? "Usuario");
+            HttpContext.Session.SetString("UserEmail", user.Email ?? "");
             HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
-            HttpContext.Session.SetString("Controls", isComplete ? "true" : "false");
+            HttpContext.Session.SetString("Controls", isComplete ? "true" : "blocked");
+
+            // 🔧 Guardar imagen de perfil en sesión
+            var perfil = await _userDal.GetPerfilUsuarioAsync(user.IdUsuario, user.IdUsuario);
+            if (perfil != null)
+            {
+                HttpContext.Session.SetString("ProfileImageUrl", perfil.ProfileImageUrl);
+            }
+            else
+            {
+                HttpContext.Session.SetString("ProfileImageUrl", "/img/Rajesh.webp");
+            }
 
             // Devuelve JSON para que login-register.js decida redirección
             return Json(new { profileComplete = isComplete, id = user.IdUsuario });
@@ -77,8 +90,21 @@ namespace ProyectoFinal.Controllers
             var isComplete = await _userDal.IsProfileCompleteAsync(usuario.IdUsuario);
 
             HttpContext.Session.SetInt32("IdUsuario", usuario.IdUsuario);
+            HttpContext.Session.SetString("UserName", usuario.UserName ?? "Usuario");
+            HttpContext.Session.SetString("UserEmail", usuario.Email ?? "");
             HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
-            HttpContext.Session.SetString("Controls", isComplete ? "true" : "false");
+            HttpContext.Session.SetString("Controls", isComplete ? "true" : "blocked");
+
+            // 🔧 Guardar imagen de perfil en sesión
+            var perfil = await _userDal.GetPerfilUsuarioAsync(usuario.IdUsuario, usuario.IdUsuario);
+            if (perfil != null)
+            {
+                HttpContext.Session.SetString("ProfileImageUrl", perfil.ProfileImageUrl);
+            }
+            else
+            {
+                HttpContext.Session.SetString("ProfileImageUrl", "/img/Rajesh.webp");
+            }
 
             return Json(new { profileComplete = isComplete, id = usuario.IdUsuario });
         }

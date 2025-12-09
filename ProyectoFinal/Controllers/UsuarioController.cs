@@ -1,13 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Hosting;
 using ProyectoFinal.DAL;
 using ProyectoFinal.Models;
 using ProyectoFinal.Models.ViewModels;
 using System;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace ProyectoFinal.Controllers
@@ -15,13 +13,11 @@ namespace ProyectoFinal.Controllers
     public class UsuarioController : Controller
     {
         private readonly UserDAL _userDal;
-        private readonly IntercambioCulturalContext _context;
         private readonly IWebHostEnvironment _env;
 
-        public UsuarioController(UserDAL userDal, IntercambioCulturalContext context, IWebHostEnvironment env)
+        public UsuarioController(UserDAL userDal, IWebHostEnvironment env)
         {
             _userDal = userDal;
-            _context = context;
             _env = env;
         }
 
@@ -61,19 +57,9 @@ namespace ProyectoFinal.Controllers
                 SobreMi = user.SobreMi,
                 ProfileImageUrl = string.IsNullOrEmpty(user.FotoPerfil) ? "/img/Rajesh.webp" : user.FotoPerfil,
                 JustVisiting = true,
-
-                Countries = _context.Pais
-                    .Select(p => new SelectListItem { Value = p.IdPais.ToString(), Text = p.Pais })
-                    .ToList(),
-
-                Languages = _context.Idiomas
-                    .Select(l => new SelectListItem { Value = l.IdIdioma.ToString(), Text = l.Idioma1 })
-                    .ToList(),
-
-                SelectedLanguageIds = _context.IdiomaUsuarios
-                    .Where(ui => ui.FkUsuario == id)
-                    .Select(ui => ui.FkIdioma)
-                    .ToArray()
+                Countries = await _userDal.GetCountriesAsync(),
+                Languages = await _userDal.GetLanguagesAsync(),
+                SelectedLanguageIds = await _userDal.GetUserLanguageIdsAsync(id)
             };
 
             return View(vm);
@@ -97,12 +83,8 @@ namespace ProyectoFinal.Controllers
 
                 if (!ModelState.IsValid)
                 {
-                    model.Countries = _context.Pais
-                        .Select(p => new SelectListItem { Value = p.IdPais.ToString(), Text = p.Pais })
-                        .ToList();
-                    model.Languages = _context.Idiomas
-                        .Select(l => new SelectListItem { Value = l.IdIdioma.ToString(), Text = l.Idioma1 })
-                        .ToList();
+                    model.Countries = await _userDal.GetCountriesAsync();
+                    model.Languages = await _userDal.GetLanguagesAsync();
                     return View(model);
                 }
 
@@ -134,14 +116,11 @@ namespace ProyectoFinal.Controllers
                         return View(model);
                     }
 
-                    // Eliminar versiones anteriores con otras extensiones
                     foreach (var aext in allowed)
                     {
-                        var candidate = Path.Combine(baseDir, $"{model.IdUsuario}{aext}");
                         SafeDeleteProfileImage($"/img/profile/{model.IdUsuario}{aext}");
                     }
 
-                    // Guardar con nombre completo {IdUsuario}{ext}
                     var fileName = $"{model.IdUsuario}{ext}";
                     var savePath = Path.Combine(baseDir, fileName);
                     using (var stream = new FileStream(savePath, FileMode.Create))
@@ -158,24 +137,7 @@ namespace ProyectoFinal.Controllers
                 }
 
                 await _userDal.UpdateUserAsync(user);
-
-                // Actualizar idiomas con validación
-                var validLanguageIds = _context.Idiomas.Select(i => i.IdIdioma).ToHashSet();
-                var existing = _context.IdiomaUsuarios.Where(ui => ui.FkUsuario == model.IdUsuario);
-                _context.IdiomaUsuarios.RemoveRange(existing);
-
-                foreach (var idIdioma in model.SelectedLanguageIds)
-                {
-                    if (validLanguageIds.Contains(idIdioma))
-                    {
-                        _context.IdiomaUsuarios.Add(new IdiomaUsuario
-                        {
-                            FkUsuario = model.IdUsuario,
-                            FkIdioma = idIdioma
-                        });
-                    }
-                }
-                await _context.SaveChangesAsync();
+                await _userDal.UpdateUserLanguagesAsync(model.IdUsuario, model.SelectedLanguageIds);
 
                 var complete = await _userDal.IsProfileCompleteAsync(model.IdUsuario);
                 HttpContext.Session.SetString("ProfileComplete", complete ? "true" : "false");
@@ -198,70 +160,8 @@ namespace ProyectoFinal.Controllers
         // GET: /Usuario/PerfilUsuario
         public async Task<IActionResult> PerfilUsuario(int id)
         {
-            var user = await _userDal.GetUserByIdAsync(id);
-            if (user == null) return NotFound();
-
-            var vm = new PerfilUsuarioViewModel
-            {
-                UserId = user.IdUsuario,
-                UserName = user.UserName ?? string.Empty,
-                Email = user.Email ?? string.Empty,
-                Address = "", // Usuario no tiene Dirección en el modelo
-                ProfileImageUrl = string.IsNullOrEmpty(user.FotoPerfil) ? "/img/Rajesh.webp" : user.FotoPerfil,
-                IsOwner = HttpContext.Session.GetInt32("IdUsuario") == user.IdUsuario,
-
-                Languages = _context.IdiomaUsuarios
-                    .Where(ui => ui.FkUsuario == id)
-                    .Select(ui => ui.FkIdiomaNavigation.Idioma1)
-                    .ToList(),
-
-                Interests = _context.UsuarioInteres
-                    .Where(ui => ui.FkUsuario == id)
-                    .Select(ui => ui.FkInteresNavigation.NomInteres)
-                    .ToList(),
-
-                Comments = _context.Comentarios
-                    .Where(c => c.FkUsuario == id)
-                    .Select(c => new CommentViewModel
-                    {
-                        Id = c.IdComentario,
-                        Text = c.Comentario1,
-                        Likes = c.NumLikes ?? 0,
-                        CreatedAt = DateTime.Now
-                    })
-                    .ToList(),
-
-                Activities = _context.Actividads
-                    .Where(a => a.FkAnfitrion == id)
-                    .OrderByDescending(a => a.FchActividad)
-                    .Select(a => new ActivityLinkViewModel
-                    {
-                        Id = a.IdActividad,
-                        Title = a.NomActividad,
-                        Date = a.FchActividad.ToDateTime(TimeOnly.MinValue)
-                    })
-                    .ToList(),
-
-                Recipes = _context.Receta
-                    .Where(r => r.FkAutorReceta == id)
-                    .OrderByDescending(r => r.FechaPublicacion)
-                    .Select(r => new RecipeLinkViewModel
-                    {
-                        Id = r.IdReceta,
-                        Title = r.NomReceta,
-                        PublishedAt = r.FechaPublicacion.ToDateTime(TimeOnly.MinValue)
-                    })
-                    .ToList(),
-
-                Badges = _context.UsuarioMedallas
-                    .Where(um => um.FkUsuario == id)
-                    .Select(um => new BadgeViewModel
-                    {
-                        Name = um.FkMedallaNavigation.NombreMedalla,
-                        Level = um.FkMedallaNavigation.NivelMedalla
-                    })
-                    .ToList()
-            };
+            var vm = await _userDal.GetPerfilUsuarioAsync(id, HttpContext.Session.GetInt32("IdUsuario"));
+            if (vm == null) return NotFound();
 
             return View(vm);
         }
