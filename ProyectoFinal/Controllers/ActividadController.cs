@@ -2,6 +2,7 @@
 using ProyectoFinal.DAL;
 using ProyectoFinal.Models;
 using ProyectoFinal.Models.ViewModels.ActividadViewModel;
+using System.Reflection.Metadata.Ecma335;
 
 namespace ProyectoFinal.Controllers
 {
@@ -37,44 +38,60 @@ namespace ProyectoFinal.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult CrearActividad(CrearActividadViewModel model)
         {
+            var IdUsuario = HttpContext.Session.GetInt32("IdUsuario");
+            model.FkAnfitrion = (int)IdUsuario;
+            model.FchPublicacion = DateTime.Now;
+
             if (!ModelState.IsValid)
             {
                 model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
-                model.FchActividad = DateOnly.FromDateTime(DateTime.Now);
+
+                model.FchActividad = model.FchActividad == DateOnly.FromDateTime(DateTime.Now) ? DateOnly.FromDateTime(DateTime.Now) : model.FchActividad;
+
                 return View(model);
             }
 
-            if(model.ImagenActividad != null)
+            if (model.ImagenActividad != null)
             {
-                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images/actividades");
+                var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img/imgActividad");
                 var uniqueFileName = Guid.NewGuid().ToString() + "_" + model.ImagenActividad.FileName;
                 var filePath = Path.Combine(uploadsFolder, uniqueFileName);
                 using (var fileStream = new FileStream(filePath, FileMode.Create))
                 {
                     model.ImagenActividad.CopyTo(fileStream);
                 }
-                model.ImagenActividadURL = "/images/actividades/" + uniqueFileName;
+                model.ImagenActividadURL = "/img/imgActividad/" + uniqueFileName;
             }
-            else { return View(model); }
-
-            if(model.Ubicacion == null)
+            else
+            {
+                ModelState.AddModelError("", "Error al Cargar la Imagen");
                 return View(model);
+            }
+
+            if (model.Ubicacion == null)
+            {
+                ModelState.AddModelError("", "Falta la Ubicación");
+                return View(model);
+            }
 
             Actividad actividad = new Actividad
-                {
-                    FkAnfitrion = model.Anfitrion.IdUsuario,
-                    FkIdioma = model.FkIdioma,
-                    NomActividad = model.NomActividad,
-                    Descripcion = model.Descripcion,
-                    FchPublicacion = DateTime.Now,
-                    FchActividad = model.FchActividad,
-                    Ubicacion = model.Ubicacion,
-                    Imagen = model.ImagenActividadURL
-                };
+            {
+                FkAnfitrion = model.FkAnfitrion,
+                FkIdioma = model.FkIdioma,
+                NomActividad = model.NomActividad,
+                Descripcion = model.Descripcion,
+                FchPublicacion = model.FchPublicacion,
+                FchActividad = model.FchActividad,
+                Ubicacion = model.Ubicacion,
+                Imagen = model.ImagenActividadURL
+            };
 
-            if(_actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad)
+            if (_actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad)
                 || actividad == null)
+            {
+                ModelState.AddModelError("", "La Actividad ya existe o hay un error en los datos proporcionados.");
                 return View(model);
+            }
 
             _actividadDAL.InsertarActividad(actividad);
             return RedirectToAction("Index", "Home");

@@ -6,9 +6,9 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
 {
     public class CrearActividadViewModel
     {
-        public Usuario Anfitrion { get; set; }
+        public int FkAnfitrion { get; set; }
         
-        public List<Idioma> IdiomasDisponibles { get; set; }
+        public List<Idioma>? IdiomasDisponibles { get; set; }
 
         [Required(ErrorMessage = "Elegir un Idioma es obligatorio")]
         public int FkIdioma { get; set; }
@@ -35,7 +35,7 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         public string Ubicacion { get; set; }
 
         [StringLength(60)]
-        public string ImagenActividadURL { get; set; }
+        public string? ImagenActividadURL { get; set; }
 
         [Required(ErrorMessage = "La Imagen es obligatoria")]
         [Display(Name = "Imagen Actividad")]

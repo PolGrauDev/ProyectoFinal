@@ -4,7 +4,8 @@
 @{
     ViewData["Title"] = "Crear Actividad";
 }
-<form asp-action="CrearActividad" method="post" enctype="multipart/form-data" class="container mt-4" asp-antiforgery="true">
+
+<form asp-action="CrearActividad" method="post" class="container mt-4" enctype="multipart/form-data" asp-antiforgery="true">
     <h2>Crear Nueva Actividad</h2>
     <div class="mb-3">
         <label asp-for="NomActividad" class="form-label"></label>
@@ -39,9 +40,12 @@
     <div class="mb-12">
         <label asp-for="ImagenActividad" class="form-label"></label>
         <input asp-for="ImagenActividad" type="file" class="form-control" accept="image/*" />
-        <img id="previewImagen" src="#" alt="Vista previa"
-             style="max-width: 250px; margin-top: 10px; display:none;" />
+        <img src="#" alt="Vista previa"
+             id="previewImagen" style="max-width: 250px; margin-top: 10px; display:none;" />
     </div>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
     <div style="padding-top:15px;">
 
         <button type="submit" class="btn btn-primary btn-block">Crear Actividad</button>
@@ -51,7 +55,7 @@
 </form>
 
 <script>
-    document.getElementById("imagenInput").addEventListener("change", function (event) {
+    document.getElementById("ImagenActividad").addEventListener("change", function (event) {
         const file = event.target.files[0];
         const preview = document.getElementById("previewImagen");
 
