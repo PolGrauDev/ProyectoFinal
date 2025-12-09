@@ -1,13 +1,11 @@
 :root {
-    --bg-red: #c62828; /* Color rojo principal */
-    --bg-red-dark: #b71c1c; /* Variante más oscura */
-    --navbar-height: 64px; /* Altura navbar */
-    --footer-height: 64px; /* Altura footer */
+    --bg-red: #c62828;
+    --bg-red-dark: #b71c1c;
+    --navbar-height: 64px;
+    --footer-height: 64px;
 }
 
-/* ============================================================
-   RESET Y BASE
-   ============================================================ */
+/* RESET Y BASE */
 *, *::before, *::after {
     box-sizing: border-box;
 }
@@ -16,20 +14,17 @@ html, body {
     height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden; /* el scroll va en el contenedor central */
+    overflow: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: #222;
 }
 
-/* ============================================================
-   FONDO LOGIN
-   ============================================================ */
+/* FONDO LOGIN */
 .login-background {
     position: relative;
     overflow: hidden;
 }
 
-    /* Fondo de escritorio */
     .login-background::before {
         content: "";
         position: fixed;
@@ -39,11 +34,9 @@ html, body {
         bottom: 0;
         background: url('/img/LoginWallpaperDesktop.png') center/cover no-repeat fixed;
         transform: scaleX(-1);
-        -webkit-transform: scaleX(-1);
-        z-index: 0; /* antes -1: ahora visible debajo del contenido */
+        z-index: 0;
     }
 
-/* Fondo móvil */
 @media (max-width: 576px) {
     .login-background::before {
         background: url('/img/LoginWallpaperMobile.jpg') center/cover no-repeat fixed;
@@ -51,26 +44,21 @@ html, body {
     }
 }
 
-/* Fondo transparente solo en Index */
 body.login-background #content-shell {
     background: transparent;
 }
 
-/* Fondo neutral para otras vistas */
 .main-background {
     background: none;
 }
 
-/* ============================================================
-   LAYOUT GENERAL
-   ============================================================ */
+/* LAYOUT GENERAL */
 .layout-vertical {
     display: flex;
     flex-direction: column;
     height: 100%;
 }
 
-/* Contenedor scrollable entre navbar fija y footer fijo */
 #content-shell {
     position: relative;
     height: calc(100vh - var(--navbar-height) - var(--footer-height));
@@ -85,9 +73,7 @@ body.login-background #content-shell {
     padding: 16px;
 }
 
-/* ============================================================
-   NAVBAR
-   ============================================================ */
+/* NAVBAR */
 .navbar {
     background-color: var(--bg-red) !important;
     min-height: var(--navbar-height);
@@ -108,7 +94,6 @@ body.login-background #content-shell {
     height: auto;
 }
 
-/* Buscador adaptativo */
 .search-form {
     flex-grow: 1;
     max-width: 600px;
@@ -121,9 +106,7 @@ body.login-background #content-shell {
     font-size: 1rem;
 }
 
-/* ============================================================
-   AVATAR
-   ============================================================ */
+/* AVATAR */
 .avatar-img {
     width: 40px;
     height: 40px;
@@ -138,9 +121,7 @@ body.login-background #content-shell {
     object-fit: cover;
 }
 
-/* ============================================================
-   DROPDOWN USUARIO
-   ============================================================ */
+/* DROPDOWN USUARIO */
 .user-dropdown {
     position: relative;
 }
@@ -179,7 +160,7 @@ body.login-background #content-shell {
     box-shadow: none;
 }
 
-/* Neutralizar hover/focus/active */
+/* NEUTRALIZACIÓN DE HOVER/FOCUS */
 .navbar .btn-outline-light,
 .navbar .btn-outline-light:hover,
 .navbar .btn-outline-light:focus,
@@ -203,9 +184,7 @@ body.login-background #content-shell {
     transition: none !important;
 }
 
-/* ============================================================
-   FOOTER
-   ============================================================ */
+/* FOOTER */
 .footer {
     background-color: var(--bg-red) !important;
     min-height: var(--footer-height);
@@ -230,9 +209,7 @@ body.login-background #content-shell {
     font-style: italic;
 }
 
-/* ============================================================
-   MODAL LOGIN/REGISTRO
-   ============================================================ */
+/* MODAL LOGIN/REGISTRO */
 .custom-modal-centered {
     position: fixed;
     top: var(--navbar-height);
@@ -333,9 +310,7 @@ body.login-background #content-shell {
         border-color: var(--bg-red-dark);
     }
 
-/* ============================================================
-   OFFCANVAS (menú lateral)
-   ============================================================ */
+/* OFFCANVAS */
 .offcanvas.bg-red {
     background-color: var(--bg-red) !important;
     color: #fff;
@@ -383,6 +358,11 @@ body.login-background #content-shell {
    AJUSTES RESPONSIVE PARA MÓVIL
    ============================================================ */
 @media (max-width: 768px) {
+    /* Redefinir altura navbar para evitar solapamiento */
+    :root {
+        --navbar-height: 120px; /* ajusta según la altura real de tu navbar en móvil */
+    }
+
     /* Contenido scrollable entre navbar y footer */
     .main-content {
         padding: 1rem;
@@ -408,56 +388,60 @@ body.login-background #content-shell {
             word-break: break-word;
         }
 
-    /* Navbar en móvil: apilar elementos dentro de la barra */
+    /* Navbar más alta para contener buscador */
     .navbar {
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        padding: 0.5rem;
+        padding: 0.5rem 0.75rem;
         min-height: var(--navbar-height);
         z-index: 1052;
     }
 
-        .navbar .btn-outline-light {
-            align-self: flex-start;
-            margin-bottom: 0.5rem;
-            padding: 0.4rem 0.6rem;
+        /* Reorganiza elementos en grid */
+        .navbar .container-fluid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 0.4rem;
         }
 
+        /* Botón offcanvas arriba a la izquierda */
+        .navbar .btn-outline-light {
+            justify-self: start;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Logo arriba a la derecha */
         .navbar .brand-title {
-            align-self: center;
-            margin-bottom: 0.5rem;
+            justify-self: end;
+            margin: 0;
         }
 
         .navbar .brand-img {
-            max-height: 40px;
+            max-height: 36px;
         }
 
+    /* Buscador debajo, contenido en navbar */
     .search-form {
+        grid-column: 1 / span 2;
         width: 100%;
         max-width: 100%;
-        margin: 0.5rem 0;
+        margin: 0;
     }
 
     .search-input {
-        font-size: 0.9rem;
+        font-size: 0.85rem;
         padding: 0.35rem 0.75rem;
-        height: 36px;
+        height: 34px;
+        border-radius: 40px;
     }
 
+    /* Oculta dropdown y saludo en móvil */
     .navbar .user-dropdown {
-        align-self: flex-end;
-        margin-top: 0.5rem;
-    }
-
-    .navbar .avatar-img {
-        width: 32px;
-        height: 32px;
-    }
-
-    .navbar .dropdown-toggle {
-        font-size: 0.9rem;
-        padding: 0.25rem 0.5rem;
+        display: none !important;
     }
 
     /* Footer fijo abajo */
