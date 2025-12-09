@@ -10,7 +10,7 @@
     var controlsFlag = Context.Session.GetString("Controls") ?? "blocked"; // default blocked
     var profileComplete = Context.Session.GetString("ProfileComplete") ?? "false";
 
-    // Imagen de perfil desde sesión o fallback Rajesh.webp
+    // Imagen de perfil desde sesión o fallback
     string profileUrl = Context.Session.GetString("ProfileImageUrl");
 
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
@@ -68,15 +68,15 @@
                            href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             <img src="@profileUrl" alt="Avatar" class="avatar-img me-2"> Hola, @userName
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end bg-red text-white" aria-labelledby="userDropdown">
+                        <ul class="dropdown-menu dropdown-menu-end bg-red text-white text-center" aria-labelledby="userDropdown">
                             <li>
-                                <a class="btn btn-primary w-100 mb-2 btn-sm"
+                                <a class="dropdown-item p-1"
                                    asp-controller="Usuario" asp-action="PerfilUsuario" asp-route-id="@(sessionId ?? 0)">
                                     Ver Perfil
                                 </a>
                             </li>
                             <li>
-                                <form asp-controller="Home" asp-action="Logout" method="post" class="dropdown-item p-0">
+                                <form asp-controller="Home" asp-action="Logout" method="post" class="dropdown-item p-1">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" class="btn btn-primary w-100 btn-sm">Cerrar sesión</button>
                                 </form>
