@@ -11,6 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Servicios
 // =======================================
 
+
+
 // MVC con vistas
 builder.Services.AddControllersWithViews();
 
@@ -20,6 +22,8 @@ builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
 
 // Registrar UserDAL
 builder.Services.AddScoped<UserDAL>();
+// Registrar ActividadDAL
+builder.Services.AddScoped<ActividadDAL>();
 
 // Configuración de sesión
 builder.Services.AddDistributedMemoryCache();

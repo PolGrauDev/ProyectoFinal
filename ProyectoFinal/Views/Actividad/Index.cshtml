@@ -1,0 +1,118 @@
+﻿@model IEnumerable<ProyectoFinal.Models.ViewModels.ActividadViewModel.ActividadViewModel>
+
+@{
+    ViewData["Title"] = "Actividades";
+}
+<div class="container-fluid mt-0 mb-2">
+    <div class="d-flex justify-content-end">
+        <a asp-controller="Actividad"
+           asp-action="Crear"
+           class="btn btn-danger rounded-pill px-4 shadow-sm">
+            Crear actividad
+        </a>
+    </div>
+</div>
+
+<div class="container-fluid pb-4">
+    <div class="row min-vh-100">
+
+        <div class="col-md-3 col-lg-3">
+            <form class="border rounded p-3 shadow-sm bg-light sticky-top" 
+                  style="**top: 24px; height: calc(100vh - 48px);**">
+
+                <h6 class="fw-bold mb-2">Categorías</h6>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="categoria" value="Arte">
+                    <label class="form-check-label">Arte</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="categoria" value="Cocina">
+                    <label class="form-check-label">Cocina</label>
+                </div>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="categoria" value="Baile">
+                    <label class="form-check-label">Baile</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="categoria" value="Pintura">
+                    <label class="form-check-label">Pintura</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="categoria" value="Fotografia">
+                    <label class="form-check-label">Fotografia</label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="categoria" value="Idioma">
+                    <label class="form-check-label">Idiomas</label>
+                </div>
+
+
+                <hr>
+
+                <h6 class="fw-bold mb-2">Ubicación</h6>
+                <input name="ubicacion"
+                       class="form-control mb-3"
+                       placeholder="Ciudad o país">
+
+                <hr>
+
+                <h6 class="fw-bold mb-2">Fecha</h6>
+
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="fecha" value="" checked>
+                    <label class="form-check-label">Normal</label>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="fecha" value="reciente">
+                    <label class="form-check-label">Más recientes</label>
+                </div>
+
+                <button class="btn btn-dark w-100">Aplicar filtros</button>
+            </form>
+        </div>
+
+        <!-- =======================
+             LISTADO ACTIVIDADES (75%)
+        ======================== -->
+        <div class="col-md-9 col-lg-9">
+            <div class="row g-4">
+
+                @foreach (var a in Model)
+                {
+                    <div class="col-md-4">
+                        <div class="card h-100 shadow-sm">
+
+                            <img src="@a.ImagenUrl"
+                                 class="card-img-top"
+                                 style="height:180px; object-fit:cover">
+
+                            <div class="card-body text-center">
+                                <h6 class="fw-bold">@a.NomActividad</h6>
+                                <p class="small">@a.FechaTexto</p>
+                                <p class="small">@a.Ubicacion</p>
+                                <p class="small">Por @a.AnfitrionNombre</p>
+
+                                @if (!a.IsUserJoined)
+                                {
+                                    <button class="btn btn-dark btn-sm rounded-pill">Unirme</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-success btn-sm rounded-pill" disabled>
+                                        Apuntado
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</div>

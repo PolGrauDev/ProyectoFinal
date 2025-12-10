@@ -64,8 +64,9 @@ html, body {
 
 .main-content {
     flex: 1;
-    padding-top: calc(var(--navbar-height) + 16px);
+    padding-top: calc(var(--navbar-height) + 16px;
     padding-bottom: calc(var(--footer-height) + 16px);
+       
 }
 
 /* ============================================================
@@ -75,6 +76,7 @@ html, body {
     background-color: var(--bg-red) !important;
     min-height: var(--navbar-height);
     padding: 0.5rem 1rem;
+
 }
 
 .brand-img {
