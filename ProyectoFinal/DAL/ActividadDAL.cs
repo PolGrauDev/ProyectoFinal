@@ -30,8 +30,7 @@ namespace ProyectoFinal.DAL
         {
             try
             {
-                IntercambioCulturalContext dc = new IntercambioCulturalContext();
-                if (dc.Actividads.Any(a => a.IdActividad == id || (a.NomActividad == nombreActividad && a.FchActividad == fechaActividad)))
+                if (_context.Actividads.Any(a => a.IdActividad == id || (a.NomActividad == nombreActividad && a.FchActividad == fechaActividad)))
                 {
                     return true;
                 }
@@ -50,13 +49,8 @@ namespace ProyectoFinal.DAL
         {
             try
             {
-                IntercambioCulturalContext dc = new IntercambioCulturalContext();
-
-                //_context.Actividads.Add(actividad);
-                //_context.SaveChanges();
-
-                dc.Actividads.Add(actividad);
-                dc.SaveChanges();
+                _context.Actividads.Add(actividad);
+                _context.SaveChanges();
 
                 return true;
             }

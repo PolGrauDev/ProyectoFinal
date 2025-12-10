@@ -93,15 +93,16 @@ namespace ProyectoFinal.Controllers
                 return View(model);
             }
 
-            _actividadDAL.InsertarActividad(actividad);
-            return RedirectToAction("Index", "Home");
+            if (_actividadDAL.InsertarActividad(actividad))
+                return RedirectToAction("Index", "Home");
+            else
+                return View(model);
         }
 
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DetalleActividad()
         {
 
-            Actividad actividad = await _actividadDAL.GetActividadByID(1);
+            Actividad actividad = await _actividadDAL.GetActividadByID(42);
             if (actividad == null)
                 return RedirectToAction("Index", "Home");
 
