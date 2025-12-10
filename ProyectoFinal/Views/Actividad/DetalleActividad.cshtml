@@ -7,25 +7,28 @@
         <img src="@Model.actividadVM.Imagen" alt="Sala del museo" class="hero-img">
     </section>
 
-    <section class="info-actividad">
-        <div class="actividad-card">
+    <section class="info-actividad" id="top" style="position:absolute; background-color:orangered;
+        width:30%;">
+        <div class="container" style="padding:10px;">
+            <div class="actividad-card" style="background-color:darkred; color:white;">
 
-            <h2 class="titulo-actividad">@Model.actividadVM.NomActividad</h2>
+                <h2 class="titulo-actividad">@Model.actividadVM.NomActividad</h2>
 
-            <div class="actividad-datos">
-                <p><i class="icono grupo"></i> 10 personas</p>
-                <p><i class="icono tiempo"></i> 120 minutos</p>
+                <div class="actividad-datos">
+                    <p><i class="icono grupo"></i> 10 personas</p>
+                    <p><i class="icono tiempo"></i> 120 minutos</p>
+                </div>
+                <hr />
+                <div class="actividad-usuario">
+                    <img src="@Model.AnfitrionVM.FotoPerfil" alt="Foto del usuario" class="usuario-img">
+                    <span class="usuario-nombre">@Model.AnfitrionVM.UserName</span>
+                </div>
+
+                <p class="actividad-descripcion">
+                    @Model.actividadVM.Descripcion
+                </p>
+
             </div>
-
-            <div class="actividad-usuario">
-                <img src="@Model.AnfitrionVM.FotoPerfil" alt="Foto del usuario" class="usuario-img">
-                <span class="usuario-nombre">@Model.AnfitrionVM.UserName</span>
-            </div>
-
-            <p class="actividad-descripcion">
-                @Model.actividadVM.Descripcion
-            </p>
-
         </div>
     </section>
 
