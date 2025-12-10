@@ -8,6 +8,9 @@
     <div class="modal-dialog login">
         <div class="modal-content p-4">
 
+            <!-- Antiforgery token para login/register -->
+            @Html.AntiForgeryToken()
+
             <!-- LOGIN -->
             <div id="login-view">
                 <h4 class="mb-3">Iniciar sesión</h4>
@@ -63,4 +66,6 @@
             document.getElementById("login-view").classList.remove("d-none");
         });
     </script>
+
+    <script src="~/js/login-register.js"></script>
 }

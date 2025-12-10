@@ -1,67 +1,78 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
-using ProyectoFinal.Models.ViewModels;
 using ProyectoFinal.DAL;
+using ProyectoFinal.Models.ViewModels;
 using System.Threading.Tasks;
 
 namespace ProyectoFinal.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly UserDAL _userDAL;
+        private readonly UserDAL _userDal;
 
-        public HomeController(UserDAL userDAL)
+        public HomeController(UserDAL userDal)
         {
-            _userDAL = userDAL;
+            _userDal = userDal;
         }
 
-        // Vista de login/registro
+        // GET: /Home/Index
         public IActionResult Index()
         {
-            ViewData["BodyClass"] = "login-background";
+            // Vista de login/registro
             return View();
         }
 
-        // Vista principal tras login
+        // GET: /Home/Main
         public async Task<IActionResult> Main()
         {
-            ViewData["BodyClass"] = "main-background";
-
             var idUsuario = HttpContext.Session.GetInt32("IdUsuario");
             if (!idUsuario.HasValue)
             {
-                return RedirectToAction("Index", "Home");
+                // Si no hay sesión, volver al login
+                return RedirectToAction("Index");
             }
 
-            var user = await _userDAL.GetUserByIdAsync(idUsuario.Value);
+            // Validar si el perfil está completo
+            var isComplete = await _userDal.IsProfileCompleteAsync(idUsuario.Value);
 
+            HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
+            HttpContext.Session.SetString("Controls", isComplete ? "true" : "false");
+
+            if (!isComplete)
+            {
+                // Redirigir a ModificarPerfil si está incompleto
+                return RedirectToAction("ModificarPerfil", "Usuario", new { id = idUsuario.Value });
+            }
+
+            // Cargar datos básicos del usuario
+            var user = await _userDal.GetByIdAsync(idUsuario.Value);
             if (user == null)
             {
-                HttpContext.Session.Clear();
-                return RedirectToAction("Index", "Home");
+                // Si el usuario no existe, volver al login
+                return RedirectToAction("Index");
             }
 
-            var summaryUser = new UserSummaryViewModel
+            var vm = new UserSummaryViewModel
             {
+                IdUsuario = user.IdUsuario,
                 UserName = user.UserName,
-                Email = user.Email,
-                IdUsuario = user.IdUsuario
+                Email = user.Email
             };
 
-            HttpContext.Session.SetString("UserName", user.UserName ?? "Usuario");
-            ViewData["SessionIdUsuario"] = idUsuario;
+            // Pasar variables de sesión a la vista
+            ViewData["SessionIdUsuario"] = idUsuario.Value;
             ViewData["SessionControls"] = HttpContext.Session.GetString("Controls");
 
-            return View(summaryUser);
+            return View(vm);
         }
 
-        // Logout seguro por POST
+        // POST: /Home/Logout
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index");
         }
     }
 }

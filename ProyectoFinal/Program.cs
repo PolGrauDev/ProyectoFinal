@@ -2,16 +2,14 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.EntityFrameworkCore;
-using ProyectoFinal.Models;
 using ProyectoFinal.DAL;
+using ProyectoFinal.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// =======================================
+// ============================================================
 // Servicios
-// =======================================
-
-// MVC con vistas
+// ============================================================
 builder.Services.AddControllersWithViews();
 
 // DbContext apuntando a la cadena de conexión en appsettings.json
@@ -33,14 +31,19 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// =======================================
-// Construcción de la aplicación
-// =======================================
+// Contexto EF y DAL
+var connectionString = builder.Configuration.GetConnectionString("IntercambioCulturalContext");
+
+builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
+    options.UseSqlServer(connectionString));
+
+builder.Services.AddScoped<UserDAL>();
+
 var app = builder.Build();
 
-// =======================================
-// Middleware
-// =======================================
+// ============================================================
+// Middleware pipeline
+// ============================================================
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -51,15 +54,56 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-
-// Activar sesión
 app.UseSession();
+
+// ============================================================
+// Middleware global para perfil completo
+// ============================================================
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path.Value?.ToLower() ?? string.Empty;
+
+    // Rutas públicas permitidas
+    bool isPublic =
+        path.StartsWith("/css") || path.StartsWith("/js") || path.StartsWith("/img") || path.StartsWith("/lib") ||
+        path.Contains("/account/login") || path.Contains("/account/register") ||
+        path.Contains("/home/index") || path.Contains("/usuario/modificarperfil");
+
+    if (isPublic)
+    {
+        await next();
+        return;
+    }
+
+    var sessionId = context.Session.GetInt32("IdUsuario");
+    if (sessionId.HasValue)
+    {
+        var userDal = context.RequestServices.GetRequiredService<UserDAL>();
+        var isComplete = await userDal.IsProfileCompleteAsync(sessionId.Value);
+
+        context.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
+        context.Session.SetString("Controls", isComplete ? "true" : "false");
+
+        if (!isComplete)
+        {
+            context.Response.Redirect($"/Usuario/ModificarPerfil?id={sessionId.Value}");
+            return;
+        }
+    }
+    else
+    {
+        context.Response.Redirect("/Home/Index");
+        return;
+    }
+
+    await next();
+});
 
 app.UseAuthorization();
 
-// =======================================
+// ============================================================
 // Rutas
-// =======================================
+// ============================================================
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

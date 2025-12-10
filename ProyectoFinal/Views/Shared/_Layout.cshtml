@@ -1,7 +1,22 @@
-﻿@{
+﻿@using System.IO
+@using System.Linq
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+@{
     var isLoggedIn = Context.Session.GetInt32("IdUsuario") != null;
     var userName = Context.Session.GetString("UserName") ?? "Usuario";
-    var userEmail = Context.Session.GetString("UserEmail") ?? "usuario@email.com";
+    var userEmail = Context.Session.GetString("UserEmail") ?? "";
+    var sessionId = Context.Session.GetInt32("IdUsuario");
+    var controlsFlag = Context.Session.GetString("Controls") ?? "blocked"; // default blocked
+    var profileComplete = Context.Session.GetString("ProfileComplete") ?? "false";
+
+    // Imagen de perfil desde sesión o fallback
+    string profileUrl = Context.Session.GetString("ProfileImageUrl");
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    bool isOnModificarPerfil = string.Equals(currentController, "Usuario", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(currentAction, "ModificarPerfil", StringComparison.OrdinalIgnoreCase);
 }
 
 <!DOCTYPE html>
@@ -10,49 +25,60 @@
     <meta charset="utf-8" />
     <title>@ViewData["Title"] - ProyectoFinal</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
     <link rel="stylesheet" href="~/css/site.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 </head>
-<body class="layout-vertical @ViewData["BodyClass"]">
+<body class="layout-vertical @(ViewData["BodyClass"])">
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-red">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-red fixed-top">
             <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap">
 
                 <!-- Botón menú lateral -->
-                @if (isLoggedIn)
+                @if (isLoggedIn && profileComplete == "true")
                 {
-                    <button class="btn btn-outline-light me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+                    var togglerAttrs = controlsFlag == "blocked"
+                    ? "disabled aria-disabled=\"true\" title=\"Completa tu perfil para navegar\"" : "";
+                    <button class="btn btn-outline-light me-2" type="button"
+                            data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"
+                            aria-controls="sidebarMenu" aria-label="Abrir menú" @Html.Raw(togglerAttrs)>
                         <span class="navbar-toggler-icon"></span>
                     </button>
                 }
 
                 <!-- Logo -->
                 <a class="brand-title" asp-area="" asp-controller="Home" asp-action="Main">
-                    <img class="brand-img" src="/img/Logo.png" alt="Intercambio cultural entre culturas" />
+                    <img class="brand-img" src="~/img/Logo.png" alt="Intercambio cultural entre culturas" />
                 </a>
 
                 <!-- Buscador -->
-                @if (isLoggedIn)
+                @if (isLoggedIn && profileComplete == "true")
                 {
-                    <form class="search-form mx-auto flex-grow-1">
-                        <input class="form-control search-input" type="search" placeholder="Buscar" aria-label="Buscar">
+                    <form class="search-form mx-auto flex-grow-1" role="search" aria-label="Buscar">
+                        <input class="form-control search-input" type="search" placeholder="Buscar" aria-label="Buscar"
+                               @(controlsFlag == "blocked" ? "disabled aria-disabled=\"true\"" : "") />
                     </form>
                 }
 
-                <!-- Dropdown saludo + logout -->
-                @if (isLoggedIn)
+                <!-- Dropdown usuario -->
+                @if (isLoggedIn && profileComplete == "true")
                 {
                     <div class="dropdown user-dropdown ms-auto">
-                        <a class="btn btn-outline-light dropdown-toggle d-flex align-items-center" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="~/img/Rajesh.webp" alt="Avatar" class="avatar-img me-2">
-                            Hola, @userName
+                        <a class="btn btn-outline-light dropdown-toggle d-flex align-items-center"
+                           href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="@profileUrl" alt="Avatar" class="avatar-img me-2"> Hola, @userName
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end bg-red text-white" aria-labelledby="userDropdown">
+                        <ul class="dropdown-menu dropdown-menu-end bg-red text-white text-center" aria-labelledby="userDropdown">
                             <li>
-                                <form asp-controller="Home" asp-action="Logout" method="post" class="dropdown-item">
-                                    <button type="submit" class="btn btn-primary w-100">Cerrar sesión</button>
+                                <a class="dropdown-item p-1"
+                                   asp-controller="Usuario" asp-action="PerfilUsuario" asp-route-id="@(sessionId ?? 0)">
+                                    Ver Perfil
+                                </a>
+                            </li>
+                            <li>
+                                <form asp-controller="Home" asp-action="Logout" method="post" class="dropdown-item p-1">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-primary w-100 btn-sm">Cerrar sesión</button>
                                 </form>
                             </li>
                         </ul>
@@ -72,41 +98,67 @@
             </div>
             <div class="offcanvas-body d-flex flex-column justify-content-between">
                 <div class="profile-header text-center">
-                    <img src="~/img/Rajesh.webp" alt="Avatar" class="avatar-img mb-2">
+                    <img src="@profileUrl" alt="Avatar" class="avatar-img mb-2">
                     <h5>@userName</h5>
-                    <p>@userEmail</p>
+                    @if (!string.IsNullOrEmpty(userEmail))
+                    {
+                        <p>@userEmail</p>
+                    }
                 </div>
-
                 <ul class="navbar-nav">
-                    <!-- Para la Prueba de Detalle Actividad-->
-                    <form asp-controller="Actividad" asp-action="DetalleActividad" method="get">
-                        <!-- <li class="nav-item"><a class="nav-link text-white" href="#"><i class="bi bi-calendar-event me-2"></i>Actividades</a></li> -->
-                        <li class="nav-item"><button type="submit" class="btn btn-secondary"><i class="bi bi-calendar-event me-2"></i>Actividades</button></li>
-                    </form>
-                    <li class="nav-item"><a class="nav-link text-white" href="#"><i class="bi bi-book me-2"></i>Recetas</a></li>
-                    <li class="nav-item"><a class="nav-link text-white" href="#"><i class="bi bi-person me-2"></i>Perfil</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
+                           asp-controller="Activities" asp-action="Index"><i class="bi bi-calendar-event me-2"></i>Actividades</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
+                           asp-controller="Recipes" asp-action="Index"><i class="bi bi-book me-2"></i>Recetas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
+                           asp-controller="Usuario" asp-action="PerfilUsuario" asp-route-id="@(sessionId ?? 0)"><i class="bi bi-person me-2"></i>Perfil</a>
+                    </li>
                     <li class="nav-item"><a class="nav-link text-white" href="#"><i class="bi bi-question-circle me-2"></i>Ayuda</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="#"><i class="bi bi-gear me-2"></i>Ajustes</a></li>
                 </ul>
-
-                <form asp-controller="Home" asp-action="Logout" method="post" class="logout-button">
+                <form asp-controller="Home" asp-action="Logout" method="post" class="logout-button mt-3">
+                    @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-primary w-100">Cerrar sesión</button>
                 </form>
             </div>
         </div>
     }
 
-    <main role="main" class="main-content">
-        @RenderBody()
+    <!-- Contenedor scrollable -->
+    <main role="main" id="content-shell">
+        <div class="container py-3">
+            @RenderBody()
+        </div>
     </main>
 
-    <footer class="footer">
+    <footer class="footer fixed-bottom">
         <div class="footer-right">© 2025 - ProyectoFinal</div>
     </footer>
 
-    <script src="~/lib/jquery/jquery.min.js"></script>
+    @if (isLoggedIn && controlsFlag == "blocked" && !isOnModificarPerfil)
+    {
+        <script>
+            (function () {
+                var id = '@(sessionId ?? 0)';
+                try {
+                    var href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(id);
+                    var path = window.location.pathname.toLowerCase();
+                    var hrefPath = href.split('?')[0].toLowerCase();
+                    if (path !== hrefPath) {
+                        window.location.replace(href);
+                    }
+                } catch { }
+            })();
+        </script>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/login-register.js"></script>
     @RenderSection("Scripts", required: false)
 </body>
 </html>

@@ -1,13 +1,12 @@
-﻿(function () {
-    // =========================
-    // Validaciones
-    // =========================
+﻿// wwwroot/js/login-register.js
+(function () {
+    console.log("login-register.js cargado");
+
     function isValidEmail(email) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || "");
     }
 
     function isValidPassword(pw) {
-        // 9-32 caracteres, al menos una mayúscula, una minúscula y un símbolo
         return /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{9,32}$/.test(pw || "");
     }
 
@@ -19,83 +18,146 @@
         el.style.display = message ? "block" : "none";
     }
 
-    // =========================
-    // LOGIN
-    // =========================
-    const btnLogin = document.getElementById('btn-login');
-    if (btnLogin) {
-        btnLogin.addEventListener('click', async (e) => {
-            e.preventDefault();
-            setError('login-error', '');
-
-            const email = document.getElementById('email_login').value.trim();
-            const password = document.getElementById('password_login').value;
-
-            if (!email || !password) return setError('login-error', 'Faltan datos de login');
-            if (!isValidEmail(email)) return setError('login-error', 'Formato de correo inválido');
-
-            try {
-                const res = await fetch('/Account/Login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ correo: email, password })
-                });
-                if (res.ok) {
-                    window.location.href = '/Home/Main';
-                } else {
-                    const text = await res.text();
-                    setError('login-error', text || 'Combinación email/contraseña inválida');
-                }
-            } catch {
-                setError('login-error', 'Error de conexión con el servidor');
-            }
-        });
+    // Lee el token antiforgery renderizado por @Html.AntiForgeryToken()
+    function getRequestVerificationToken() {
+        const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        return tokenInput ? tokenInput.value : null;
     }
 
-    // =========================
-    // REGISTRO
-    // =========================
-    const btnRegister = document.getElementById('btn-register');
-    if (btnRegister) {
-        btnRegister.addEventListener('click', async (e) => {
-            e.preventDefault();
-            setError('register-error', '');
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("DOM listo - inicializando login/register");
 
-            const userName = document.getElementById('username_reg').value.trim();
-            const email = document.getElementById('email_reg').value.trim();
-            const password = document.getElementById('password_reg').value;
-            const confirm = document.getElementById('password_confirmation').value;
+        const loginView = document.getElementById('login-view');
+        const registerView = document.getElementById('register-view');
+        const showRegister = document.getElementById('show-register');
+        const showLogin = document.getElementById('show-login');
+        const btnLogin = document.getElementById('btn-login');
+        const btnRegister = document.getElementById('btn-register');
 
-            if (!userName || !email || !password || !confirm)
-                return setError('register-error', 'Faltan datos obligatorios');
+        if (!loginView || !registerView) {
+            console.warn("login-register: contenedores login/register no encontrados");
+            return;
+        }
 
-            if (userName.includes(' '))
-                return setError('register-error', 'El usuario no puede contener espacios');
+        if (showRegister) {
+            showRegister.addEventListener('click', function (e) {
+                e.preventDefault();
+                loginView.classList.add('d-none');
+                registerView.classList.remove('d-none');
+                setError('login-error', '');
+            });
+        }
 
-            if (!isValidEmail(email))
-                return setError('register-error', 'Formato de correo inválido');
+        if (showLogin) {
+            showLogin.addEventListener('click', function (e) {
+                e.preventDefault();
+                registerView.classList.add('d-none');
+                loginView.classList.remove('d-none');
+                setError('register-error', '');
+            });
+        }
 
-            if (password !== confirm)
-                return setError('register-error', 'Las contraseñas no coinciden');
+        // LOGIN
+        if (btnLogin) {
+            btnLogin.addEventListener('click', async function (e) {
+                e.preventDefault();
+                setError('login-error', '');
 
-            if (!isValidPassword(password))
-                return setError('register-error', 'La contraseña debe tener 9-32 caracteres, con mayúscula, minúscula y símbolo');
+                const emailEl = document.getElementById('email_login');
+                const passwordEl = document.getElementById('password_login');
+                const email = emailEl ? emailEl.value.trim() : "";
+                const password = passwordEl ? passwordEl.value : "";
 
-            try {
-                const res = await fetch('/Account/Register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userName, correo: email, password })
-                });
-                if (res.ok) {
-                    window.location.href = '/Home/Main';
-                } else {
-                    const text = await res.text();
-                    setError('register-error', text || 'Error en el registro');
+                if (!email || !password) return setError('login-error', 'Faltan datos de login');
+                if (!isValidEmail(email)) return setError('login-error', 'Formato de correo inválido');
+
+                const token = getRequestVerificationToken();
+
+                try {
+                    const res = await fetch('/Account/Login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token || ''
+                        },
+                        body: JSON.stringify({ Correo: email, Password: password })
+                    });
+                    if (res.ok) {
+                        const data = await res.json().catch(() => null);
+                        if (data && data.profileComplete === false) {
+                            window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
+                        } else {
+                            window.location.href = '/Home/Main';
+                        }
+                    } else {
+                        const text = await res.text();
+                        setError('login-error', text || 'Combinación email/contraseña inválida');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    setError('login-error', 'Error de conexión con el servidor');
                 }
-            } catch {
-                setError('register-error', 'Error de conexión con el servidor');
-            }
-        });
-    }
+            });
+        }
+
+        // REGISTRO
+        if (btnRegister) {
+            btnRegister.addEventListener('click', async function (e) {
+                e.preventDefault();
+                setError('register-error', '');
+
+                const userNameEl = document.getElementById('username_reg');
+                const emailEl = document.getElementById('email_reg');
+                const passwordEl = document.getElementById('password_reg');
+                const confirmEl = document.getElementById('password_confirmation');
+
+                const userName = userNameEl ? userNameEl.value.trim() : "";
+                const email = emailEl ? emailEl.value.trim() : "";
+                const password = passwordEl ? passwordEl.value : "";
+                const confirm = confirmEl ? confirmEl.value : "";
+
+                if (!userName || !email || !password || !confirm)
+                    return setError('register-error', 'Faltan datos obligatorios');
+
+                if (userName.includes(' '))
+                    return setError('register-error', 'El usuario no puede contener espacios');
+
+                if (!isValidEmail(email))
+                    return setError('register-error', 'Formato de correo inválido');
+
+                if (password !== confirm)
+                    return setError('register-error', 'Las contraseñas no coinciden');
+
+                if (!isValidPassword(password))
+                    return setError('register-error', 'La contraseña debe tener 9-32 caracteres, con mayúscula, minúscula y símbolo');
+
+                const token = getRequestVerificationToken();
+
+                try {
+                    const res = await fetch('/Account/Register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': token || ''
+                        },
+                        body: JSON.stringify({ UserName: userName, Correo: email, Password: password })
+                    });
+                    if (res.ok) {
+                        const data = await res.json().catch(() => null);
+                        if (data && data.profileComplete === false) {
+                            window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
+                        } else {
+                            window.location.href = '/Home/Main';
+                        }
+                    } else {
+                        const text = await res.text();
+                        setError('register-error', text || 'Error en el registro');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    setError('register-error', 'Error de conexión con el servidor');
+                }
+            });
+        }
+    });
 })();
