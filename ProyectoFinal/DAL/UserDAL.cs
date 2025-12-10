@@ -49,18 +49,18 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
-        {
-            try
-            {
-                return _context.Usuarios
-                .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
-            }
-            catch
-            {
-                return null;
-            }
-        }
+        //public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
+        //{
+        //    try
+        //    {
+        //        return _context.Usuarios
+        //        .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
+        //    }
+        //    catch
+        //    {
+        //        return null;
+        //    }
+        //}
 
         //public Task<Usuario?>? GetUserByEmailAsync(string email)
         //{
@@ -113,10 +113,10 @@ namespace ProyectoFinal.DAL
         // Métodos básicos
         // -------------------
 
-        //public Task<Usuario?> GetUserByIdAsync(int idUsuario)
-        //{
-        //    return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
-        //}
+        public Task<Usuario?> GetUserByIdAsync(int idUsuario)
+        {
+            return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
+        }
 
         public Task<Usuario?> GetUserByEmailAsync(string email)
         {

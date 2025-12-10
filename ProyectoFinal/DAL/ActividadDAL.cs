@@ -16,7 +16,6 @@ namespace ProyectoFinal.DAL
             _context = context;
         }
 
-        //public ActividadDAL() { }
 
         public Task<Actividad>? GetActividadByID(int id)
         {

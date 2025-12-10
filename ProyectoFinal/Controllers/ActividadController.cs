@@ -20,10 +20,10 @@ namespace ProyectoFinal.Controllers
             _userDAL = userDAL;
         }
 
-        public IActionResult Index()
-        {
-            _actividadDAL = actividadDAL;
-        }
+        //public IActionResult Index()
+        //{
+        //    _actividadDAL = actividadDAL;
+        //}
 
         public async Task<IActionResult> Index()
         {
