@@ -62,63 +62,61 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        public Task<Usuario?>? GetUserByEmailAsync(string email)
-        {
-            try
-            {
-                return _context.Usuarios
-                .FirstOrDefaultAsync(u => u.Email == email);
-            }
-            catch
-            {
-                return null;
-            }
+        //public Task<Usuario?>? GetUserByEmailAsync(string email)
+        //{
+        //    try
+        //    {
+        //        return _context.Usuarios
+        //        .FirstOrDefaultAsync(u => u.Email == email);
+        //    }
+        //    catch
+        //    {
+        //        return null;
+        //    }
+        //}
 
+        //public Task<bool>? UserNameExistsAsync(string userName)
+        //{
+        //    try
+        //    {
+        //        return _context.Usuarios.AnyAsync(u => u.UserName == userName);
+        //    }
+        //    catch
+        //    {
+        //        return null;
+        //    }
+        //}
 
-        }
+        //public Task<bool>? EmailExistsAsync(string email)
+        //{
+        //    try
+        //    {
+        //        return _context.Usuarios.AnyAsync(u => u.Email == email);
+        //    }
+        //    catch
+        //    {
+        //        return null;
+        //    }
+        //}
 
-        public Task<bool>? UserNameExistsAsync(string userName)
-        {
-            try
-            {
-                return _context.Usuarios.AnyAsync(u => u.UserName == userName);
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        public Task<bool>? EmailExistsAsync(string email)
-        {
-            try
-            {
-                return _context.Usuarios.AnyAsync(u => u.Email == email);
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        public async Task CreateUserAsync(Usuario usuario)
-        {
-            try
-            {
-                _context.Usuarios.Add(usuario);
-                await _context.SaveChangesAsync();
-            }
-            catch { }
-        }
+        //public async Task CreateUserAsync(Usuario usuario)
+        //{
+        //    try
+        //    {
+        //        _context.Usuarios.Add(usuario);
+        //        await _context.SaveChangesAsync();
+        //    }
+        //    catch { }
+        //}
 
         // -------------------
         // Métodos básicos
         // -------------------
 
-        public Task<Usuario?> GetUserByIdAsync(int idUsuario)
-        {
-            return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
-        }
+        //public Task<Usuario?> GetUserByIdAsync(int idUsuario)
+        //{
+        //    return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
+        //}
 
         public Task<Usuario?> GetUserByEmailAsync(string email)
         {
