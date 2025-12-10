@@ -27,6 +27,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
     <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/search.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 </head>
 <body class="layout-vertical @(ViewData["BodyClass"])">
@@ -50,13 +51,18 @@
                 <a class="brand-title" asp-area="" asp-controller="Home" asp-action="Main">
                     <img class="brand-img" src="~/img/Logo.png" alt="Intercambio cultural entre culturas" />
                 </a>
-
+               
                 <!-- Buscador -->
                 @if (isLoggedIn && profileComplete == "true")
                 {
-                    <form class="search-form mx-auto flex-grow-1" role="search" aria-label="Buscar">
-                        <input class="form-control search-input" type="search" placeholder="Buscar" aria-label="Buscar"
-                               @(controlsFlag == "blocked" ? "disabled aria-disabled=\"true\"" : "") />
+                    <form class="search-form mx-auto position-relative">
+                        <input id="searchInput"
+                            class="form-control search-input"
+                            type="search"
+                            placeholder="Buscar actividades o personas"
+                            autocomplete="off">
+
+                        <div id="searchResults" class="search-dropdown d-none"></div>
                     </form>
                 }
 
@@ -159,6 +165,8 @@
 
     <script src="~/lib/jquery/dist/jquery.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/login-register.js"></script>
+    <script src="~/js/search.js"></script>
     @RenderSection("Scripts", required: false)
 </body>
 </html>

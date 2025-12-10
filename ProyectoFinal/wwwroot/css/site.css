@@ -78,6 +78,7 @@ body.login-background #content-shell {
     background-color: var(--bg-red) !important;
     min-height: var(--navbar-height);
     padding: 0.5rem 1rem;
+
 }
 
     .navbar.fixed-top {
