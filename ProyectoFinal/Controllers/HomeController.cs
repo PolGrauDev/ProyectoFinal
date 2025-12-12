@@ -21,6 +21,7 @@ namespace ProyectoFinal.Controllers
         // GET: /Home/Index
         public IActionResult Index()
         {
+            //RestaurarPasswords();
             // Vista de login/registro
             return View();
         }
@@ -88,8 +89,7 @@ namespace ProyectoFinal.Controllers
                 CreatePasswordHash("Sql#123456789", out byte[] hash, out byte[] salt);
 
 
-                if (!_userDal.ActualizarContraseña(user, hash, salt))
-                    return BadRequest("Contraseña no actualizada");
+                _userDal.ActualizarContraseña(user, hash, salt);
             }
         }
 
