@@ -91,5 +91,18 @@ namespace ProyectoFinal.DAL
                 .Include(a => a.ActividadUsuarios)
                 .FirstOrDefaultAsync(a => a.IdActividad == id);
         }
+
+        public List<Intere> GetInteresesToAList()
+        {
+            try
+            {
+                List<Intere> intereses = _context.Interes.ToList();
+                return intereses;
+            }
+            catch (Exception)
+            {
+                return new List<Intere>();
+            }
+        }
     }
 }

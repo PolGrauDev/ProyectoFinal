@@ -8,6 +8,11 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
     {
         public int FkAnfitrion { get; set; }
         
+        public List<Intere>? InteresesDisponibles { get; set; }
+
+        [Required(ErrorMessage = "Debes Elegir una Categoria")]
+        public int FkInteres { get; set; }
+
         public List<Idioma>? IdiomasDisponibles { get; set; }
 
         [Required(ErrorMessage = "Elegir un Idioma es obligatorio")]
@@ -34,7 +39,7 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         [Display(Name = "Ubicación de la Actividad")]
         public string Ubicacion { get; set; }
 
-        [StringLength(60)]
+        [StringLength(200)]
         public string? ImagenActividadURL { get; set; }
 
         [Required(ErrorMessage = "La Imagen es obligatoria")]

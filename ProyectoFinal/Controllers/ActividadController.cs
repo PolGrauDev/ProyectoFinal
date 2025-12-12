@@ -20,6 +20,11 @@ namespace ProyectoFinal.Controllers
             _userDAL = userDAL;
         }
 
+        private void PoblarListasCrearActividad(CrearActividadViewModel model)
+        {
+            model.InteresesDisponibles = _actividadDAL.GetInteresesToAList();
+            model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+        }
         //public IActionResult Index()
         //{
         //    _actividadDAL = actividadDAL;
@@ -61,12 +66,23 @@ namespace ProyectoFinal.Controllers
             return View(vm);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Index(Actividad actividad)
+        {
+            if (ModelState.IsValid)
+                return RedirectToAction("DetalleActividad", "Actividad", new { id = actividad.IdActividad });
+            else
+                return RedirectToAction("Index", "Actividad");
+        }
+
         [HttpGet]
         public IActionResult CrearActividad()
         {
             CrearActividadViewModel model = new CrearActividadViewModel();
 
-            model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+            PoblarListasCrearActividad(model);
+
             model.FchActividad = DateOnly.FromDateTime(DateTime.Now);
             return View(model);
         }
@@ -81,7 +97,7 @@ namespace ProyectoFinal.Controllers
 
             if (!ModelState.IsValid)
             {
-                model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+                PoblarListasCrearActividad(model);
 
                 model.FchActividad = model.FchActividad == DateOnly.FromDateTime(DateTime.Now) ? DateOnly.FromDateTime(DateTime.Now) : model.FchActividad;
 
@@ -115,6 +131,7 @@ namespace ProyectoFinal.Controllers
             {
                 FkAnfitrion = model.FkAnfitrion,
                 FkIdioma = model.FkIdioma,
+                FkInteres = model.FkInteres,
                 NomActividad = model.NomActividad,
                 Descripcion = model.Descripcion,
                 FchPublicacion = model.FchPublicacion,
@@ -131,26 +148,26 @@ namespace ProyectoFinal.Controllers
             }
 
             if (_actividadDAL.InsertarActividad(actividad))
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
             else
                 return View(model);
         }
 
-        public async Task<IActionResult> DetalleActividad()
+        public async Task<IActionResult> DetalleActividad(int idActividad)
         {
-
-            Actividad actividad = await _actividadDAL.GetActividadByID(42);
+            
+            Actividad actividad = await _actividadDAL.GetActividadByID(idActividad);
             if (actividad == null)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
 
             Idioma idioma = await _idiomaDAL.GetIdiomaByID(actividad.FkIdioma);
             if (idioma == null)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
 
 
             Usuario Anfitrion = await _userDAL.GetUserByIdAsync(actividad.FkAnfitrion);
             if (Anfitrion == null)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
 
             List<Usuario> participantes = new List<Usuario>(); 
             participantes = _userDAL.GetParticipantesActividad(actividad.IdActividad);
