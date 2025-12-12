@@ -20,5 +20,8 @@ public partial class Intere
     public string NomInteres { get; set; }
 
     [InverseProperty("FkInteresNavigation")]
+    public virtual ICollection<Actividad> Actividads { get; set; } = new List<Actividad>();
+
+    [InverseProperty("FkInteresNavigation")]
     public virtual ICollection<UsuarioIntere> UsuarioInteres { get; set; } = new List<UsuarioIntere>();
 }

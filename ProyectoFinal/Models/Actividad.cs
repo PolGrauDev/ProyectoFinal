@@ -18,6 +18,8 @@ public partial class Actividad
 
     public int FkIdioma { get; set; }
 
+    public int? FkInteres { get; set; }
+
     [Required]
     [StringLength(20)]
     public string NomActividad { get; set; }
@@ -53,6 +55,10 @@ public partial class Actividad
     [ForeignKey("FkIdioma")]
     [InverseProperty("Actividads")]
     public virtual Idioma FkIdiomaNavigation { get; set; }
+
+    [ForeignKey("FkInteres")]
+    [InverseProperty("Actividads")]
+    public virtual Intere FkInteresNavigation { get; set; }
 
     [InverseProperty("FkActividadNavigation")]
     public virtual ICollection<Mensaje> Mensajes { get; set; } = new List<Mensaje>();
