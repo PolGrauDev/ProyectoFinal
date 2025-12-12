@@ -313,5 +313,32 @@ namespace ProyectoFinal.DAL
         {
             return GetUserByIdAsync(id);
         }
+
+        public List<Usuario> GetAllUsers()
+        {
+            try
+            {
+                return _context.Usuarios.ToList();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public void ActualizarContraseña(Usuario user, byte[] hash, byte[] salt)
+        {
+            try
+            {
+                user.PasswordSalt = salt;
+                user.PasswordHash = hash;
+
+                _context.Update(user);
+                _context.SaveChanges();
+            }
+            catch
+            {
+            }
+        }
     }
 }
