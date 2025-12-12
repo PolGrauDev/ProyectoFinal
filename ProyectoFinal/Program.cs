@@ -66,7 +66,8 @@ app.Use(async (context, next) =>
     bool isPublic =
         path.StartsWith("/css") || path.StartsWith("/js") || path.StartsWith("/img") || path.StartsWith("/lib") ||
         path.Contains("/account/login") || path.Contains("/account/register") ||
-        path.Contains("/home/index") || path.Contains("/usuario/modificarperfil");
+        path.Contains("/home/index") || path.Contains("/usuario/modificarperfil") ||
+        path.StartsWith("/help");
 
     if (isPublic)
     {
