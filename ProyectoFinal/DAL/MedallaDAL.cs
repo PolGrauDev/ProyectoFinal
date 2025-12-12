@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using ProyectoFinal.Interfaces;
 using ProyectoFinal.Models;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProyectoFinal.DAL
 {
-    public class MedallaDAL : IBadgeRepository
+    public class MedallaDAL
     {
         private readonly IntercambioCulturalContext _context;
         public MedallaDAL(IntercambioCulturalContext context)

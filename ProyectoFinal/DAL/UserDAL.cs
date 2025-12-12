@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using ProyectoFinal.Interfaces;
 using ProyectoFinal.Models;
 using ProyectoFinal.Models.ViewModels;
 
@@ -15,7 +14,7 @@ namespace ProyectoFinal.DAL
     /// Data Access Layer para operaciones relacionadas con usuarios.
     /// Implementación async, con logging y validación de perfil completo.
     /// </summary>
-    public class UserDAL : IUserRepository
+    public class UserDAL
     {
         private readonly IntercambioCulturalContext _context;
         private readonly ILogger<UserDAL> _logger;
@@ -43,7 +42,7 @@ namespace ProyectoFinal.DAL
 
                 return participantes;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }

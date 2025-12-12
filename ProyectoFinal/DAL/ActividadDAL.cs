@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using ProyectoFinal.Interfaces;
 using ProyectoFinal.Models;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ProyectoFinal.DAL
 {
-    public class ActividadDAL : IActivityRepository
+    public class ActividadDAL
     {
         private readonly IntercambioCulturalContext _context;
 
@@ -23,7 +22,7 @@ namespace ProyectoFinal.DAL
             {
                 return _context.Actividads.FirstOrDefaultAsync(a => a.IdActividad == id);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -42,7 +41,7 @@ namespace ProyectoFinal.DAL
                     return false;
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return false;
             }
@@ -57,7 +56,7 @@ namespace ProyectoFinal.DAL
 
                 return true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return false;
             }
