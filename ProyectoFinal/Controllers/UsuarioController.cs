@@ -82,12 +82,18 @@ namespace ProyectoFinal.Controllers
         {
             try
             {
+                // Log para depuración
+                Console.WriteLine("--- Inicio de ModificarPerfil ---");
+                Console.WriteLine($"RemoveProfileImage: {model.RemoveProfileImage}");
+                Console.WriteLine($"ProfileImageFile: {model.ProfileImageFile?.FileName}");
+
                 var sessionUserName = HttpContext.Session.GetString("UserName");
                 var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
 
                 // Validación: el usuario en sesión debe coincidir con el del modelo
                 if (!isLoggedIn || model.UserName != sessionUserName)
                 {
+                    Console.WriteLine("Usuario no autorizado o sesión no válida.");
                     return RedirectToAction("Main", "Home");
                 }
 
@@ -97,18 +103,31 @@ namespace ProyectoFinal.Controllers
                     var edad = DateTime.Today.Year - model.FchNacim.Value.Year;
                     if (model.FchNacim.Value.Date > DateTime.Today.AddYears(-edad)) edad--;
                     if (edad < 18)
+                    {
+                        Console.WriteLine("Error: Usuario menor de edad.");
                         ModelState.AddModelError("FchNacim", "Debes tener al menos 18 años.");
+                    }
                 }
 
                 if (!ModelState.IsValid)
                 {
+                    Console.WriteLine("Errores de validación en el modelo:");
+                    foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        Console.WriteLine($"Validation Error: {error.ErrorMessage}");
+                    }
+
                     model.Countries = await _userDal.GetCountriesAsync();
                     model.Languages = await _userDal.GetLanguagesAsync();
                     return View(model);
                 }
 
                 var user = await _userDal.GetUserByIdAsync(model.IdUsuario);
-                if (user == null) return NotFound();
+                if (user == null)
+                {
+                    Console.WriteLine("Usuario no encontrado.");
+                    return NotFound();
+                }
 
                 user.Email = model.Email;
                 user.FchNacim = model.FchNacim.HasValue ? DateOnly.FromDateTime(model.FchNacim.Value) : null;
@@ -122,6 +141,7 @@ namespace ProyectoFinal.Controllers
 
                 if (model.RemoveProfileImage)
                 {
+                    Console.WriteLine("Eliminando imagen de perfil.");
                     SafeDeleteProfileImage(user.FotoPerfil);
                     user.FotoPerfil = "/img/Rajesh.webp";
                 }
@@ -131,6 +151,7 @@ namespace ProyectoFinal.Controllers
                     var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
                     if (!allowed.Contains(ext))
                     {
+                        Console.WriteLine("Formato de imagen no permitido.");
                         ModelState.AddModelError("ProfileImageFile", "Formato de imagen no permitido.");
                         return View(model);
                     }
@@ -170,7 +191,7 @@ namespace ProyectoFinal.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                Console.WriteLine($"Error en ModificarPerfil: {ex.Message}");
                 ModelState.AddModelError("", "Error al guardar el perfil.");
                 return View(model);
             }
