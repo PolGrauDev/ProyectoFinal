@@ -1,51 +1,92 @@
 ﻿@using ProyectoFinal.Models.ViewModels.ActividadViewModel
 @model DetalleActividadViewModel
 
-<main class="actividad-detalle">
+<main class="actividad-detalle container mt-4">
 
-    <section class="hero-museo">
-        <img src="@Model.actividadVM.Imagen" alt="Sala del museo" class="hero-img">
-    </section>
+    <div class="row">
 
-    <section class="info-actividad" id="top" style="position:absolute; background-color:orangered;
-        width:30%;">
-        <div class="container" style="padding:10px;">
-            <div class="actividad-card" style="background-color:darkred; color:white;">
+        <div class="col-md-7 mb-4">
+            <section class="card shadow" style="border:2px solid;">
+                <img src="@Model.actividadVM.Imagen" 
+                     alt="Imagen de la actividad" 
+                     class="hero-img img-fluid"
+                     style="height: 400px; object-fit: cover; width: 100%;">
+            </section>
+        </div>
 
-                <h2 class="titulo-actividad">@Model.actividadVM.NomActividad</h2>
+        <div class="col-md-5 mb-4">
+            <section class="info-actividad" id="top">
+                <div class="card p-3 shadow">
+                    <div class="actividad-card">
 
-                <div class="actividad-datos">
-                    <p><i class="icono grupo"></i> 10 personas</p>
-                    <p><i class="icono tiempo"></i> 120 minutos</p>
+                        <h2 class="titulo-actividad mb-3">@Model.actividadVM.NomActividad</h2>
+
+                        <div class="actividad-usuario text-center mb-4">
+                            <a class="col-md-4" asp-controller="Usuario" asp-action="PerfilUsuario" style="color:black; text-decoration:none;"
+                        asp-route-id="@Model.AnfitrionVM.IdUsuario">
+                                <img src="@Model.AnfitrionVM.FotoPerfil" 
+                                     alt="Foto del usuario" 
+                                     class="usuario-img rounded-circle d-block mx-auto mb-2" 
+                                     style="width: 80px; height: 80px; object-fit: cover;">
+                                <span class="usuario-nombre fw-bold">@Model.AnfitrionVM.UserName</span>
+                            </a>
+                        </div>
+
+                        <hr />
+
+                        <div class="actividad-datos mb-4">
+                            <h6 class="fw-bold mt-3">Número de Parcticipantes</h6>
+                            <p class="mb-1"><i class="icono grupo"></i> 10 personas</p>
+                            <h6 class="fw-bold mt-3">Duración</h6>
+                            <p><i class="icono tiempo"></i> 120 minutos</p>
+                        </div>
+
+                        <hr />
+
+                        <h6 class="fw-bold mt-3">Descripción</h6>
+                        <p class="actividad-descripcion">
+                            @Model.actividadVM.Descripcion
+                        </p>
+
+                    </div>
                 </div>
-                <hr />
-                <div class="actividad-usuario">
-                    <img src="@Model.AnfitrionVM.FotoPerfil" alt="Foto del usuario" class="usuario-img">
-                    <span class="usuario-nombre">@Model.AnfitrionVM.UserName</span>
+            </section>
+        </div>
+    </div>
+    <hr class="my-4">
+
+    <h4 class="mb-3">Detalles Adicionales</h4>
+    <section class="actividad-info-extra row g-4">
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 class="fw-bold mb-2">Ubicación</h6>
+                <div class="info-ubicacion d-flex align-items-center">
+                    <i class="icono ubicacion me-2"></i>
+                    <span>@Model.actividadVM.Ubicacion</span>
                 </div>
-
-                <p class="actividad-descripcion">
-                    @Model.actividadVM.Descripcion
-                </p>
-
             </div>
         </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 class="fw-bold mb-2">Idioma</h6>
+                <div class="info-idioma d-flex align-items-center">
+                    <i class="icono idioma me-2"></i>
+                    <span>@Model.IdiomaVM.Idioma1</span>
+                </div>
+            </div>
+        </div>
+        
     </section>
 
-    <section class="actividad-info-extra">
+    <hr class="my-4">
 
-        <div class="info-ubicacion">
-            <i class="icono ubicacion"></i>
-            <span>@Model.actividadVM.Ubicacion</span>
-        </div>
-
-        <div class="info-idioma">
-            <i class="icono idioma"></i>
-            <span>@Model.IdiomaVM.Idioma1</span>
-        </div>
-
-        <a class="btn btn-primary btn-chat" asp-controller="Chat" asp-action="Chat" asp-route-idActividad="@Model.actividadVM.IdActividad">Chat grupal</a>
-
+    <section class="botones my-4">
+        <button class="btn btn-primary btn-chat me-3">Chat Grupal</button>
+        <button class="btn btn-secondary me-3">Apuntarse</button>
+        <a asp-controller="Actividad" asp-action="Index" class="btn btn-secondary" style="background-color:darkred;">Atrás</a>
+        
     </section>
 
 </main>
