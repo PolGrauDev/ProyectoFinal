@@ -84,7 +84,8 @@
                 @foreach (var a in Model)
                 {
 
-                    <a class="col-md-4" asp-controller="Actividad" asp-action="DetalleActividad" style="color:black; text-decoration:none;">
+                    <a class="col-md-4" asp-controller="Actividad" asp-action="DetalleActividad" style="color:black; text-decoration:none;"
+                        asp-route-idActividad="@a.IdActividad">
                         <div class="card h-100 shadow-sm">
 
                             <img src="@a.ImagenUrl"

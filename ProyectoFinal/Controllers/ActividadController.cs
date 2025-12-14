@@ -66,16 +66,6 @@ namespace ProyectoFinal.Controllers
             return View(vm);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Index(Actividad actividad)
-        {
-            if (ModelState.IsValid)
-                return RedirectToAction("DetalleActividad", "Actividad", new { id = actividad.IdActividad });
-            else
-                return RedirectToAction("Index", "Actividad");
-        }
-
         [HttpGet]
         public IActionResult CrearActividad()
         {
