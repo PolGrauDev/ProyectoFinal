@@ -47,6 +47,15 @@ builder.Services.AddSession(options =>
 });
 
 
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultScheme = "CookieAuthentication";
+}).AddCookie("CookieAuthentication", options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 var app = builder.Build();
 
 // ============================================================
