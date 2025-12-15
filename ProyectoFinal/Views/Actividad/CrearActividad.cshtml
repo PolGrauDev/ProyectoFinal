@@ -29,6 +29,16 @@
             </select>
         </div>
         <div class="mb-3">
+            <label asp-for="DuracionMins" class="form-label"></label>
+            <input asp-for="DuracionMins" class="form-control" />
+            <span asp-validation-for="DuracionMins" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="MaxParticipantes" class="form-label"></label>
+            <input asp-for="MaxParticipantes" class="form-control" />
+            <span asp-validation-for="MaxParticipantes" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
             <label asp-for="FkIdioma" class="form-label">Idioma</label>
             <select asp-for="FkIdioma" class="form-control">
                 @foreach (Idioma idioma in Model.IdiomasDisponibles)

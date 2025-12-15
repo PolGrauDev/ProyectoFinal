@@ -38,9 +38,13 @@ public partial class Actividad
     [Unicode(false)]
     public string Ubicacion { get; set; }
 
-    [StringLength(60)]
+    [StringLength(200)]
     [Unicode(false)]
     public string Imagen { get; set; }
+
+    public int? DuracionMins { get; set; }
+
+    public int? MaxParticipantes { get; set; }
 
     [InverseProperty("FkActividadNavigation")]
     public virtual ICollection<ActividadUsuario> ActividadUsuarios { get; set; } = new List<ActividadUsuario>();
