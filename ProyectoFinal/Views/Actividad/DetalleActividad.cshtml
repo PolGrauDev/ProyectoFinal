@@ -44,7 +44,7 @@
             <span>@Model.IdiomaVM.Idioma1</span>
         </div>
 
-        <button class="btn-chat">Chat Grupal</button>
+        <a class="btn btn-primary btn-chat" asp-controller="Chat" asp-action="Chat" asp-route-idActividad="@Model.actividadVM.IdActividad">Chat grupal</a>
 
     </section>
 

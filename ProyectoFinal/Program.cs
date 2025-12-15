@@ -20,6 +20,7 @@ builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
 builder.Services.AddScoped<UserDAL>();
 builder.Services.AddScoped<ActividadDAL>();
 builder.Services.AddScoped<IdiomaDAL>();
+builder.Services.AddScoped<MensajeDAL>();
 
 // Configuración de sesión
 builder.Services.AddDistributedMemoryCache();
