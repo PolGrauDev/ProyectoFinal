@@ -87,11 +87,11 @@ namespace ProyectoFinal.Controllers
                 Console.WriteLine($"RemoveProfileImage: {model.RemoveProfileImage}");
                 Console.WriteLine($"ProfileImageFile: {model.ProfileImageFile?.FileName}");
 
-                var sessionUserName = HttpContext.Session.GetString("UserName");
+                var sessionId = HttpContext.Session.GetInt32("IdUsuario");
                 var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
 
                 // Validación: el usuario en sesión debe coincidir con el del modelo
-                if (!isLoggedIn || model.UserName != sessionUserName)
+                if (!isLoggedIn || model.IdUsuario != sessionId)
                 {
                     Console.WriteLine("Usuario no autorizado o sesión no válida.");
                     return RedirectToAction("Main", "Home");

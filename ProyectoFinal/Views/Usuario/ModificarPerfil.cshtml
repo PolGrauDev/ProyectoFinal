@@ -112,12 +112,12 @@
                         <div class="d-flex gap-2">
                             @if (!Model.JustVisiting)
                             {
-                                <button type="submit" class="btn btn-primary">Continuar</button>
+                                <button type="submit" asp-controller="Usuario" asp-action="ModificarPerfil" class="btn btn-primary">Continuar</button>
                                 <button type="submit" formaction="@Url.Action("Logout", "Home")" formmethod="post" class="btn btn-secondary">Cerrar sesión</button>
                             }
                             else
                             {
-                                <button type="submit" class="btn btn-primary">Guardar</button>
+                                <button type="submit" asp-controller="Usuario" asp-action="ModificarPerfil" class="btn btn-primary">Guardar</button>
                                 <a asp-controller="Home" asp-action="Main" class="btn btn-secondary">Cerrar</a>
                             }
                         </div>
