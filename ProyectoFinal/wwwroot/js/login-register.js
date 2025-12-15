@@ -96,7 +96,7 @@
                         if (data && data.profileComplete === false) {
                             window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
                         } else {
-                            window.location.href = '/Home/Main';
+                            window.location.href = '/Actividad/Index';
                         }
                     } else {
                         const text = await res.text();
