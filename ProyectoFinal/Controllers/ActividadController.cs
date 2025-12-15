@@ -117,6 +117,17 @@ namespace ProyectoFinal.Controllers
                 return View(model);
             }
 
+            if (model.DuracionMins == null)
+            {
+                ModelState.AddModelError("", "Falta añadir la Duración");
+                return View(model);
+            }
+
+            if (model.MaxParticipantes == null)
+            {
+                ModelState.AddModelError("", "Falta añadir el número máximo de Participantes");
+            }
+
             Actividad actividad = new Actividad
             {
                 FkAnfitrion = model.FkAnfitrion,
@@ -127,7 +138,9 @@ namespace ProyectoFinal.Controllers
                 FchPublicacion = model.FchPublicacion,
                 FchActividad = model.FchActividad,
                 Ubicacion = model.Ubicacion,
-                Imagen = model.ImagenActividadURL
+                Imagen = model.ImagenActividadURL,
+                DuracionMins = model.DuracionMins,
+                MaxParticipantes = model.MaxParticipantes,
             };
 
             if (_actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad)
@@ -159,8 +172,8 @@ namespace ProyectoFinal.Controllers
             if (Anfitrion == null)
                 return RedirectToAction("Index", "Actividad");
 
-            List<Usuario> participantes = new List<Usuario>(); 
-            participantes = _userDAL.GetParticipantesActividad(actividad.IdActividad);
+            List<ActividadUsuario> participantes = new List<ActividadUsuario>(); 
+            participantes = _actividadDAL.GetParticipantesInActividad(actividad.IdActividad);
 
             DetalleActividadViewModel model = new DetalleActividadViewModel();
             model.actividadVM = actividad;

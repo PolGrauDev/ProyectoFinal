@@ -36,9 +36,9 @@
 
                         <div class="actividad-datos mb-4">
                             <h6 class="fw-bold mt-3">Número de Parcticipantes</h6>
-                            <p class="mb-1"><i class="icono grupo"></i> 10 personas</p>
+                            <p class="mb-1"><i class="icono grupo"></i> @Model.actividadVM.MaxParticipantes personas</p>
                             <h6 class="fw-bold mt-3">Duración</h6>
-                            <p><i class="icono tiempo"></i> 120 minutos</p>
+                            <p><i class="icono tiempo"></i> @Model.actividadVM.DuracionMins minutos</p>
                         </div>
 
                         <hr />
@@ -77,6 +77,16 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-3 h-100">
+                <h6 class="fw-bold mb-2">Participantes Apuntados</h6>
+                <div class="info-idioma d-flex align-items-center">
+                    <i class="icono idioma me-2"></i>
+                    <span> @Model.ParticipantesActividad.Count / @Model.actividadVM.MaxParticipantes</span>
+                </div>
+            </div>
+        </div>
         
     </section>
 
@@ -84,7 +94,10 @@
 
     <section class="botones my-4">
         <button class="btn btn-primary btn-chat me-3">Chat Grupal</button>
-        <button class="btn btn-secondary me-3">Apuntarse</button>
+        @if (Model.AnfitrionVM.IdUsuario != Context.Session.GetInt32("IdUsuario"))
+        {
+            <button class="btn btn-secondary me-3">Apuntarse</button>
+        }
         <a asp-controller="Actividad" asp-action="Index" class="btn btn-secondary" style="background-color:darkred;">Atrás</a>
         
     </section>

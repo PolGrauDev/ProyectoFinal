@@ -28,7 +28,14 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         [Display (Name = "Descripción de la Actividad")]
         public string Descripcion { get; set; }
 
-        
+        [Required(ErrorMessage = "Añadir una Duración es obligatorio")]
+        [Display(Name = "Duración en Minutos")]
+        public int DuracionMins { get; set; }
+
+        [Required(ErrorMessage = "Añadir un Número Máximo de Participantes es obligatorio")]
+        [Display(Name = "Número máximo de participantes")]
+        public int MaxParticipantes { get; set; }
+
         public DateTime FchPublicacion { get; set; }
 
         [Required(ErrorMessage = "Elegir una Fecha es obligatorio")]
