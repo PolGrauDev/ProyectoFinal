@@ -118,7 +118,7 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
-                           asp-controller="Recipes" asp-action="Index"><i class="bi bi-book me-2"></i>Recetas</a>
+                           asp-controller="Receta" asp-action="Receta"><i class="bi bi-book me-2"></i>Recetas</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
@@ -126,11 +126,11 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
-                           asp-controller="Help" asp-action="Help"><i class="bi bi-gear me-2"></i>Ayuda</a>
+                           asp-controller="Help" asp-action="Help"><i class="bi bi-info-circle "></i> Ayuda</a>
                     </li>
                     <li>
                     <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
-                       asp-controller="#" asp-action="#"><i class="bi bi-gear me-2"></i>Ajustes</a>
+                       asp-controller="#" asp-action="#"><i class=" bi bi-gear me-2 "></i>Ajustes</a>
                     </li>
                 </ul>
                 <form asp-controller="Home" asp-action="Logout" method="post" class="logout-button mt-3">
