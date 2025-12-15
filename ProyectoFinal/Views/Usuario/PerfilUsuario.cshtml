@@ -140,7 +140,7 @@
                                                     @foreach (var r in Model.Recipes)
                                                     {
                                                         <li class="list-group-item">
-                                                            <a asp-controller="Recipes" asp-action="Details" asp-route-id="@r.Id">@r.Title</a>
+                                                            <a asp-controller="Receta" asp-action="DetalleReceta" asp-route-id="@r.Id">@r.Title</a>
                                                             <div class="text-muted small">Publicado: @r.PublishedAt.ToString("d")</div>
                                                         </li>
                                                     }
