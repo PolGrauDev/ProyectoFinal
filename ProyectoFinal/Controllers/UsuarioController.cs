@@ -99,6 +99,11 @@ namespace ProyectoFinal.Controllers
                     ModelState.AddModelError("SelectedInteresIds", "No puedes seleccionar más de 5 intereses.");
                 }
 
+                if (model.SelectedInteresIds == null)
+                {
+                    model.SelectedInteresIds = new List<int>(); // Evitar referencia nula
+                }
+
                 if (!ModelState.IsValid)
                 {
                     model.Countries = await _userDal.GetCountriesAsync();
@@ -108,10 +113,9 @@ namespace ProyectoFinal.Controllers
                 }
 
                 var sessionId = HttpContext.Session.GetInt32("IdUsuario");
-                var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
+                var isLoggedIn = sessionId.HasValue; // Usar HasValue para evitar comparar int con null
 
-                // Validación: el usuario en sesión debe coincidir con el del modelo
-                if (!isLoggedIn || model.IdUsuario != sessionId)
+                if (!isLoggedIn || model.IdUsuario != sessionId.Value) // Usar sessionId.Value para la comparación
                 {
                     return RedirectToAction("Main", "Home");
                 }
@@ -195,7 +199,7 @@ namespace ProyectoFinal.Controllers
 
                 return RedirectToAction("PerfilUsuario", new { id = model.IdUsuario });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 ModelState.AddModelError("", "Error al guardar el perfil.");
                 return View(model);
