@@ -33,7 +33,7 @@ namespace ProyectoFinal.Controllers
 
             if (!await _mensajeDal.UserHasAccessAsync(idActividad, sessionUserId.Value))
             {
-                return Forbid();
+                return RedirectToAction("AccessDenied", "Account");
             }
 
             var vm = await BuildChatViewModelAsync(idActividad, sessionUserId.Value);
@@ -57,7 +57,7 @@ namespace ProyectoFinal.Controllers
 
             if (!await _mensajeDal.UserHasAccessAsync(model.IdActividad, sessionUserId.Value))
             {
-                return Forbid();
+                return RedirectToAction("AccessDenied", "Account");
             }
 
             if (string.IsNullOrWhiteSpace(model.NewMessage))
