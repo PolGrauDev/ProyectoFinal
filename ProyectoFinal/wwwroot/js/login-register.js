@@ -103,7 +103,6 @@
                         setError('login-error', text || 'Combinación email/contraseña inválida');
                     }
                 } catch (err) {
-                    console.error(err);
                     setError('login-error', 'Error de conexión con el servidor');
                 }
             });
@@ -166,15 +165,9 @@
                         }
                     } else {
                         const text = await res.text();
-                        if (text.includes("UserName ya está registrado")) {
-                            console.warn("Error ocultado: UserName ya está registrado");
-                            setError('register-error', 'Error en el registro. Intenta nuevamente.');
-                        } else {
-                            setError('register-error', text || 'Error en el registro');
-                        }
+                        setError('register-error', text || 'Error en el registro');
                     }
                 } catch (err) {
-                    console.error(err);
                     setError('register-error', 'Error de conexión con el servidor');
                 }
             });

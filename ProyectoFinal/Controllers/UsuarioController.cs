@@ -36,9 +36,9 @@ namespace ProyectoFinal.Controllers
                     System.IO.File.Delete(fullPath);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"SafeDeleteProfileImage error: {ex.Message}");
+                // Error handling logic can be added here if needed
             }
         }
 
