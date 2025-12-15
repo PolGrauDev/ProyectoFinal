@@ -120,7 +120,7 @@
                                                     @foreach (var a in Model.Activities)
                                                     {
                                                         <li class="list-group-item">
-                                                            <a asp-controller="Activities" asp-action="Details" asp-route-id="@a.Id">@a.Title</a>
+                                                            <a asp-controller="Actividad" asp-action="DetalleActividad" asp-route-idActividad="@a.Id">@a.Title</a>
                                                             <div class="text-muted small">@a.Date.ToString("d")</div>
                                                         </li>
                                                     }
