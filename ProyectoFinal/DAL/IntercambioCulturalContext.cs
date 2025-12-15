@@ -42,6 +42,7 @@ public partial class IntercambioCulturalContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+
         modelBuilder.Entity<Actividad>(entity =>
         {
             entity.HasKey(e => e.IdActividad).HasName("PK__Activida__5EAF86A4699401E4");
@@ -138,6 +139,12 @@ public partial class IntercambioCulturalContext : DbContext
             entity.HasOne(d => d.FkPaisOrigenNavigation).WithMany(p => p.Receta)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Receta_Origen_IdPais");
+            // Conversión de DateOnly -> DateTime
+            entity.Property(r => r.FechaPublicacion)
+                  .HasConversion(
+                      v => v.ToDateTime(TimeOnly.MinValue),
+                      v => DateOnly.FromDateTime(v)
+                  );
         });
 
         modelBuilder.Entity<Usuario>(entity =>
@@ -176,7 +183,9 @@ public partial class IntercambioCulturalContext : DbContext
         });
 
         OnModelCreatingPartial(modelBuilder);
+
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+
 }

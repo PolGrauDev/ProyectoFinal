@@ -7,6 +7,11 @@ using ProyectoFinal.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Logging en consola
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+
+
 // ============================================================
 // Servicios
 // ============================================================
@@ -14,13 +19,23 @@ builder.Services.AddControllersWithViews();
 
 // DbContext apuntando a la cadena de conexión en appsettings.json
 builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("IntercambioCulturalContext")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("IntercambioCulturalContext"))
+           .EnableSensitiveDataLogging() // Muestra los valores de los parámetros
+           .EnableDetailedErrors()       // Muestra errores completos de EF
+);
+
 
 // Registrar UserDAL
 builder.Services.AddScoped<UserDAL>();
 builder.Services.AddScoped<ActividadDAL>();
 builder.Services.AddScoped<IdiomaDAL>();
 builder.Services.AddScoped<MensajeDAL>();
+
+// Registrar RecetaDAL
+builder.Services.AddScoped<RecetaDAL>();
+builder.Services.AddScoped<PaisDAL>();
+
+
 
 // Configuración de sesión
 builder.Services.AddDistributedMemoryCache();
@@ -31,13 +46,6 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Contexto EF y DAL
-var connectionString = builder.Configuration.GetConnectionString("IntercambioCulturalContext");
-
-builder.Services.AddDbContext<IntercambioCulturalContext>(options =>
-    options.UseSqlServer(connectionString));
-
-builder.Services.AddScoped<UserDAL>();
 
 var app = builder.Build();
 

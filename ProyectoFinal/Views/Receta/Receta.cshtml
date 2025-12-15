@@ -1,0 +1,88 @@
+﻿@model IEnumerable<ProyectoFinal.Models.ViewModels.RecetaViewModel.RecetaViewModel>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-secondary">Recetas Recientes</h2>
+        <a asp-action="CrearReceta" asp-controller="Receta" class="btn btn-success">
+            <i class="fas fa-plus"></i> Crear Receta
+        </a>
+    </div>
+    @foreach (var receta in Model)
+    {
+        <div class="card mb-3 position-relative" style="max-width: 900px;">
+            <!-- Botón superior derecho -->
+            <a href="@Url.Action("DetalleReceta", "Receta", new { id = receta.IdReceta })"
+               class="btn btn-sm btn-dark-gray position-absolute top-0 end-0 m-2">
+                Ver Detalles
+            </a>
+
+            <div class="row g-0 align-items-center">
+                <div class="col-md-4">
+                    <img src="@receta.ImagenUrl" class="img-fluid rounded-start" alt="@receta.NomReceta">
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <h5 class="card-title">@receta.NomReceta</h5>
+                        <p class="card-text mb-1">
+                            <small class="text-muted">Creado por @receta.AutorNombre • @receta.PaisOrigen</small>
+                        </p>
+                        <p class="card-text mb-1">
+                            <small class="text-muted">Duración: @receta.DuracionMinutos min</small>
+                        </p>
+                        <p class="card-text">@receta.ResumenIngredientes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<style>
+    .btn-dark-gray {
+        background-color: #495057; /* gris oscuro */
+        color: #fff; /* texto blanco */
+        border: none;
+        transition: background-color 0.2s;
+    }
+
+        .btn-dark-gray:hover {
+            background-color: #343a40; /* gris aún más oscuro al pasar el mouse */
+            color :blanchedalmond
+        }
+
+    .card {
+        border-radius: 1rem; /* bordes más curvados */
+        overflow: hidden; /* evita que el contenido se salga de los bordes */
+        transition: transform 0.2s, box-shadow 0.2s; /* efecto al pasar el mouse */
+        background-color: #f8f9fa;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .card img {
+            object-fit: cover;
+            height: 150px;
+            width: 100%;
+            border-radius: 2rem;
+        }
+
+    .card-title {
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+
+    .position-relative .btn {
+        z-index: 10;
+        border-radius: 0.5rem;
+    }
+</style>
