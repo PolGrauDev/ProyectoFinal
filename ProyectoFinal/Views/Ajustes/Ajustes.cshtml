@@ -44,7 +44,13 @@
                     <p class="text-muted">
                         Controla quién puede ver tu perfil público.
                         Para más detalles, visita el
-                        <a href="#" class="text-decoration-none">Centro de ayuda</a>.
+                        
+                        <a asp-controller="Help"
+                           asp-action="Help"
+                           asp-route-id="@Context.Session.GetInt32("IdUsuario")"
+                           class="text-decoration-none">
+                            Centro de ayuda
+                        </a>
                     </p>
 
                     <hr class="my-4" />
@@ -174,10 +180,42 @@
                 </div>
 
 
+                <!--GUÍA DE API-->
                 <div class="tab-pane fade" id="GuiaAPI" role="tabpanel">
-                    <h3>Guía de API</h3>
-                    <p class="text-muted">Documentación y ejemplos de uso de la API.</p>
+                    <h3>Guía de API - Intercambio Cultural</h3>
+                    <p class="text-muted">
+                        Nuestra API te permite acceder a los datos de Intercambio Cultural de manera programática,
+                        facilitando la integración con tus aplicaciones y herramientas.
+                    </p>
+
+                    <h4 class="mt-4">Beneficios de nuestra API</h4>
+                    <ul>
+                        <li>Acceso a información de grupos y eventos culturales en tiempo real.</li>
+                        <li>Filtrado de datos preciso: obtén solo la información que necesitas, reduciendo tráfico y procesamiento.</li>
+                        <li>Un único endpoint que permite múltiples consultas en una sola solicitud.</li>
+                        <li>Facilita la automatización de tareas como inscripciones a eventos, gestión de grupos y perfiles de usuarios.</li>
+                    </ul>
+
+                    <h4 class="mt-4">Soluciones para empresas y colaboradores</h4>
+                    <p>
+                        Con nuestra API, los organizadores y colaboradores pueden personalizar la gestión de sus grupos culturales:
+                    </p>
+                    <ul>
+                        <li>Visualizar estadísticas de participación en tiempo real mediante dashboards personalizados.</li>
+                        <li>Promocionar eventos y actividades en sitios externos para aumentar la participación.</li>
+                        <li>Gestionar eventos y grupos directamente desde tus sistemas internos.</li>
+                        <li>Acceder a datos de contacto de asistentes (respetando la privacidad) para comunicación directa.</li>
+                    </ul>
+
+                    <h4 class="mt-4">Términos de uso de la API</h4>
+                    <p>
+                        Al utilizar la API de Intercambio Cultural, aceptas nuestros Términos de Servicio y las normas específicas de uso de la API.
+                        Queda prohibido el uso de la API para actividades ilegales o que vulneren la privacidad de nuestros usuarios.
+                        Para más información, consulta la documentación completa de la API y nuestros Términos de Servicio.
+                    </p>
+
                 </div>
+
 
                 <!--TERMINOS Y CONDICIONES-->
                 <div class="tab-pane fade" id="TerminosCondiciones" role="tabpanel">
