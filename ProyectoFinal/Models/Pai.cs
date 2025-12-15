@@ -15,7 +15,7 @@ public partial class Pai
     public int IdPais { get; set; }
 
     [Required]
-    [StringLength(20)]
+    [StringLength(50)]
     [Unicode(false)]
     public string Pais { get; set; }
 

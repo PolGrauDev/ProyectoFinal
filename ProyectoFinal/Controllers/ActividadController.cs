@@ -20,6 +20,11 @@ namespace ProyectoFinal.Controllers
             _userDAL = userDAL;
         }
 
+        private void PoblarListasCrearActividad(CrearActividadViewModel model)
+        {
+            model.InteresesDisponibles = _actividadDAL.GetInteresesToAList();
+            model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+        }
         //public IActionResult Index()
         //{
         //    _actividadDAL = actividadDAL;
@@ -66,7 +71,8 @@ namespace ProyectoFinal.Controllers
         {
             CrearActividadViewModel model = new CrearActividadViewModel();
 
-            model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+            PoblarListasCrearActividad(model);
+
             model.FchActividad = DateOnly.FromDateTime(DateTime.Now);
             return View(model);
         }
@@ -81,7 +87,7 @@ namespace ProyectoFinal.Controllers
 
             if (!ModelState.IsValid)
             {
-                model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
+                PoblarListasCrearActividad(model);
 
                 model.FchActividad = model.FchActividad == DateOnly.FromDateTime(DateTime.Now) ? DateOnly.FromDateTime(DateTime.Now) : model.FchActividad;
 
@@ -111,16 +117,30 @@ namespace ProyectoFinal.Controllers
                 return View(model);
             }
 
+            if (model.DuracionMins == null)
+            {
+                ModelState.AddModelError("", "Falta añadir la Duración");
+                return View(model);
+            }
+
+            if (model.MaxParticipantes == null)
+            {
+                ModelState.AddModelError("", "Falta añadir el número máximo de Participantes");
+            }
+
             Actividad actividad = new Actividad
             {
                 FkAnfitrion = model.FkAnfitrion,
                 FkIdioma = model.FkIdioma,
+                FkInteres = model.FkInteres,
                 NomActividad = model.NomActividad,
                 Descripcion = model.Descripcion,
                 FchPublicacion = model.FchPublicacion,
                 FchActividad = model.FchActividad,
                 Ubicacion = model.Ubicacion,
-                Imagen = model.ImagenActividadURL
+                Imagen = model.ImagenActividadURL,
+                DuracionMins = model.DuracionMins,
+                MaxParticipantes = model.MaxParticipantes,
             };
 
             if (_actividadDAL.ActividadExists(actividad.IdActividad, actividad.NomActividad, actividad.FchActividad)
@@ -131,29 +151,29 @@ namespace ProyectoFinal.Controllers
             }
 
             if (_actividadDAL.InsertarActividad(actividad))
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
             else
                 return View(model);
         }
 
-        public async Task<IActionResult> DetalleActividad()
+        public async Task<IActionResult> DetalleActividad(int idActividad)
         {
-
-            Actividad actividad = await _actividadDAL.GetActividadByID(42);
+            
+            Actividad actividad = await _actividadDAL.GetActividadByID(idActividad);
             if (actividad == null)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
 
             Idioma idioma = await _idiomaDAL.GetIdiomaByID(actividad.FkIdioma);
             if (idioma == null)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
 
 
             Usuario Anfitrion = await _userDAL.GetUserByIdAsync(actividad.FkAnfitrion);
             if (Anfitrion == null)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Actividad");
 
-            List<Usuario> participantes = new List<Usuario>(); 
-            participantes = _userDAL.GetParticipantesActividad(actividad.IdActividad);
+            List<ActividadUsuario> participantes = new List<ActividadUsuario>(); 
+            participantes = _actividadDAL.GetParticipantesInActividad(actividad.IdActividad);
 
             DetalleActividadViewModel model = new DetalleActividadViewModel();
             model.actividadVM = actividad;
