@@ -17,6 +17,9 @@ namespace ProyectoFinal.Models.ViewModels
         public string Email { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
 
+        // Nueva propiedad: Sobre mí
+        public string AboutMe { get; set; } = string.Empty;
+
         // Control de propietario
         public bool IsOwner { get; set; }
 

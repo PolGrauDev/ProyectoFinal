@@ -304,7 +304,9 @@ namespace ProyectoFinal.DAL
                         Name = um.FkMedallaNavigation.NombreMedalla,
                         Level = um.FkMedallaNavigation.NivelMedalla
                     })
-                    .ToListAsync()
+                    .ToListAsync(),
+
+                AboutMe = user.SobreMi ?? string.Empty,
             };
         }
 
