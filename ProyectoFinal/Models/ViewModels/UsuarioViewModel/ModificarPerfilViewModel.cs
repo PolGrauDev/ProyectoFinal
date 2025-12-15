@@ -25,9 +25,6 @@ namespace ProyectoFinal.Models.ViewModels
         // NUEVO: archivo subido desde el formulario
         public IFormFile? ProfileImageFile { get; set; }
 
-        // NUEVO: flag para borrar imagen y volver a Rajesh.webp
-        public bool RemoveProfileImage { get; set; }
-
         public bool JustVisiting { get; set; }
 
         public List<SelectListItem> Countries { get; set; } = new();

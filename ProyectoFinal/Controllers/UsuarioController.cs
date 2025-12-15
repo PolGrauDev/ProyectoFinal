@@ -151,12 +151,7 @@ namespace ProyectoFinal.Controllers
                 var baseDir = Path.Combine(_env.WebRootPath, "img", "profile");
                 Directory.CreateDirectory(baseDir);
 
-                if (model.RemoveProfileImage)
-                {
-                    SafeDeleteProfileImage(user.FotoPerfil);
-                    user.FotoPerfil = "/img/Rajesh.webp";
-                }
-                else if (model.ProfileImageFile != null && model.ProfileImageFile.Length > 0)
+                if (model.ProfileImageFile != null && model.ProfileImageFile.Length > 0)
                 {
                     var ext = Path.GetExtension(model.ProfileImageFile.FileName).ToLowerInvariant();
                     var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
