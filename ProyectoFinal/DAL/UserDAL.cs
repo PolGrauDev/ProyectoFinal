@@ -342,5 +342,36 @@ namespace ProyectoFinal.DAL
             {
             }
         }
+
+        // Métodos para intereses
+        public async Task<List<Intere>> GetAllInterestsAsync()
+        {
+            return await _context.Interes.ToListAsync();
+        }
+
+        public async Task<List<int>> GetUserInterestIdsAsync(int userId)
+        {
+            return await _context.UsuarioInteres
+                .Where(ui => ui.FkUsuario == userId)
+                .Select(ui => ui.FkInteres)
+                .ToListAsync();
+        }
+
+        public async Task UpdateUserInterestsAsync(int userId, List<int> selectedInterestIds)
+        {
+            var existingInterests = _context.UsuarioInteres.Where(ui => ui.FkUsuario == userId);
+            _context.UsuarioInteres.RemoveRange(existingInterests);
+
+            foreach (var interestId in selectedInterestIds)
+            {
+                _context.UsuarioInteres.Add(new UsuarioIntere
+                {
+                    FkUsuario = userId,
+                    FkInteres = interestId
+                });
+            }
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

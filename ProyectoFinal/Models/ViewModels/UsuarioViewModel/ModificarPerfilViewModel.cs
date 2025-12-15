@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;   // <-- necesario para IFormFile
 using Microsoft.AspNetCore.Mvc.Rendering;
+using ProyectoFinal.Models; // Agregado para acceder al modelo Intere
 
 namespace ProyectoFinal.Models.ViewModels
 {
@@ -32,5 +33,11 @@ namespace ProyectoFinal.Models.ViewModels
         public List<SelectListItem> Countries { get; set; } = new();
         public List<SelectListItem> Languages { get; set; } = new();
         public int[] SelectedLanguageIds { get; set; } = Array.Empty<int>();
+
+        // NUEVO: Lista de intereses disponibles
+        public List<Intere> Intereses { get; set; } = new();
+
+        // NUEVO: IDs de los intereses seleccionados
+        public List<int> SelectedInteresIds { get; set; } = new();
     }
 }
