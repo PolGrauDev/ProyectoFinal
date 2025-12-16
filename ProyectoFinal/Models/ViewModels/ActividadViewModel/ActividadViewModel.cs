@@ -12,5 +12,9 @@
         public string IdiomaNombre { get; set; } = "";
         public int ParticipantsCount { get; set; }
         public bool IsUserJoined { get; set; }
+
+        //public Actividad Activity { get; set; }
+
+        //public List<Intere> Intereses { get; set; }
     }
 }

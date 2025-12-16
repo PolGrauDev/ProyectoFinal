@@ -111,11 +111,8 @@
                                 <p class="small">Por @a.AnfitrionNombre</p>
 
                                 @if (!a.IsUserJoined)
-                                {   
-                                    <a asp-controller="Actividad" asp-action="UnirseActividad" asp-route-idActividad="@a.IdActividad" 
-                                       class="btn btn-dark btn-sm rounded-pill">
-                                        Unirme
-                                    </a>
+                                {
+                                    <button class="btn btn-dark btn-sm rounded-pill">Detalles</button>
                                 }
                                 else
                                 {
