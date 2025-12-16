@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http;   // <-- necesario para IFormFile
 using Microsoft.AspNetCore.Mvc.Rendering;
+using ProyectoFinal.Models; // Agregado para acceder al modelo Intere
 
 namespace ProyectoFinal.Models.ViewModels
 {
@@ -24,13 +25,16 @@ namespace ProyectoFinal.Models.ViewModels
         // NUEVO: archivo subido desde el formulario
         public IFormFile? ProfileImageFile { get; set; }
 
-        // NUEVO: flag para borrar imagen y volver a Rajesh.webp
-        public bool RemoveProfileImage { get; set; }
-
         public bool JustVisiting { get; set; }
 
         public List<SelectListItem> Countries { get; set; } = new();
         public List<SelectListItem> Languages { get; set; } = new();
         public int[] SelectedLanguageIds { get; set; } = Array.Empty<int>();
+
+        // NUEVO: Lista de intereses disponibles
+        public List<Intere> Intereses { get; set; } = new();
+
+        // NUEVO: IDs de los intereses seleccionados
+        public List<int> SelectedInteresIds { get; set; } = new();
     }
 }

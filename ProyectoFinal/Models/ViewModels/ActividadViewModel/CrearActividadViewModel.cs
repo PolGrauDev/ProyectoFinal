@@ -21,12 +21,12 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         [Required(ErrorMessage = "Elegir un Nombre es obligatorio")]
         [StringLength(20)]
         [Display(Name = "Nombre de la Actividad")]
-        public string NomActividad { get; set; }
+        public string NomActividad { get; set; } = "";
 
         [Required]
         [StringLength(2000)]
         [Display (Name = "Descripción de la Actividad")]
-        public string Descripcion { get; set; }
+        public string Descripcion { get; set; } = "";
 
         [Required(ErrorMessage = "Añadir una Duración es obligatorio")]
         [Display(Name = "Duración en Minutos")]
@@ -44,13 +44,13 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         [Required(ErrorMessage = "Elegir una Ubicación es obligatorio")]
         [StringLength(120)]
         [Display(Name = "Ubicación de la Actividad")]
-        public string Ubicacion { get; set; }
+        public string Ubicacion { get; set; } = "";
 
         [StringLength(200)]
         public string? ImagenActividadURL { get; set; }
 
         [Required(ErrorMessage = "La Imagen es obligatoria")]
         [Display(Name = "Imagen Actividad")]
-        public IFormFile ImagenActividad { get; set; }
+        public IFormFile ImagenActividad { get; set; } = null!;
     }
 }

@@ -16,16 +16,9 @@ namespace ProyectoFinal.DAL
         }
 
 
-        public Task<Actividad>? GetActividadByID(int id)
+        public Task<Actividad?> GetActividadByID(int idActividad)
         {
-            try
-            {
-                return _context.Actividads.FirstOrDefaultAsync(a => a.IdActividad == id);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
+            return _context.Actividads.FirstOrDefaultAsync(a => a.IdActividad == idActividad);
         }
 
         public bool ActividadExists(int id, string nombreActividad, DateOnly fechaActividad)

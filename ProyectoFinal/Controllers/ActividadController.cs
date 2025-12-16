@@ -26,9 +26,35 @@ namespace ProyectoFinal.Controllers
             model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
         }
 
+        // GET: /Actividad/Index
         public async Task<IActionResult> Index()
         {
-            int? userId = HttpContext.Session.GetInt32("IdUsuario");
+            var idUsuario = HttpContext.Session.GetInt32("IdUsuario");
+            if (!idUsuario.HasValue)
+            {
+                // Si no hay sesión, volver al login
+                return RedirectToAction("Index", "Home");
+            }
+
+            // Validar si el perfil está completo
+            var isComplete = await _userDAL.IsProfileCompleteAsync(idUsuario.Value);
+
+            HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
+            HttpContext.Session.SetString("Controls", isComplete ? "true" : "false");
+
+            if (!isComplete)
+            {
+                // Redirigir a ModificarPerfil si está incompleto
+                return RedirectToAction("ModificarPerfil", "Usuario", new { id = idUsuario.Value });
+            }
+
+            // Cargar datos básicos del usuario
+            var user = await _userDAL.GetByIdAsync(idUsuario.Value);
+            if (user == null)
+            {
+                // Si el usuario no existe, volver al login
+                return RedirectToAction("Index", "Home");
+            }
 
             var actividades = await _actividadDAL.GetActividadesAsync();
 
@@ -55,9 +81,13 @@ namespace ProyectoFinal.Controllers
 
                 ParticipantsCount = a.ActividadUsuarios.Count,
 
-                IsUserJoined = userId != null &&
-                    a.ActividadUsuarios.Any(u => u.FkUsuario == userId)
+                IsUserJoined = idUsuario != null &&
+                    a.ActividadUsuarios.Any(u => u.FkUsuario == idUsuario)
             }).ToList();
+
+            // Pasar variables de sesión a la vista
+            ViewData["SessionIdUsuario"] = idUsuario.Value;
+            ViewData["SessionControls"] = HttpContext.Session.GetString("Controls");
 
             return View(vm);
         }

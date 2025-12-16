@@ -7,16 +7,19 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace ProyectoFinal.Controllers
 {
     public class AccountController : Controller
     {
         private readonly UserDAL _userDal;
+        private readonly ILogger<AccountController> _logger;
 
-        public AccountController(UserDAL userDal)
+        public AccountController(UserDAL userDal, ILogger<AccountController> logger)
         {
             _userDal = userDal;
+            _logger = logger;
         }
 
         // POST: /Account/Login
@@ -67,46 +70,67 @@ namespace ProyectoFinal.Controllers
                 string.IsNullOrWhiteSpace(model.Correo) || string.IsNullOrWhiteSpace(model.Password))
                 return BadRequest("Datos de registro incompletos");
 
-            if (await _userDal.UserNameExistsAsync(model.UserName))
-                return BadRequest("Nombre de usuario ya existe");
-
-            if (await _userDal.EmailExistsAsync(model.Correo))
-                return BadRequest("Email ya registrado");
-
-            // Generar hash + salt (SHA256 + salt de 128 bits)
-            CreatePasswordHash(model.Password, out byte[] hash, out byte[] salt);
-
-            var usuario = new Usuario
+            try
             {
-                UserName = model.UserName,
-                Email = model.Correo,
-                PasswordHash = hash,
-                PasswordSalt = salt,
-                FchCreacion = System.DateTime.Now
-            };
+                _logger.LogInformation("Intentando registrar usuario: {UserName}, Email: {Email}", model.UserName, model.Correo);
 
-            await _userDal.CreateUserAsync(usuario);
+                if (await _userDal.UserNameExistsAsync(model.UserName))
+                {
+                    _logger.LogWarning("El nombre de usuario ya existe: {UserName}", model.UserName);
+                    return BadRequest("Error en el registro. Intenta nuevamente.");
+                }
 
-            var isComplete = await _userDal.IsProfileCompleteAsync(usuario.IdUsuario);
+                if (await _userDal.EmailExistsAsync(model.Correo))
+                {
+                    _logger.LogWarning("El correo ya está registrado: {Email}", model.Correo);
+                    return BadRequest("Error en el registro. Intenta nuevamente.");
+                }
 
-            HttpContext.Session.SetInt32("IdUsuario", usuario.IdUsuario);
-            HttpContext.Session.SetString("UserName", usuario.UserName ?? "Usuario");
-            HttpContext.Session.SetString("UserEmail", usuario.Email ?? "");
-            HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
-            HttpContext.Session.SetString("Controls", isComplete ? "true" : "blocked");
+                // Generar hash + salt (SHA256 + salt de 128 bits)
+                CreatePasswordHash(model.Password, out byte[] hash, out byte[] salt);
 
-            // 🔧 Guardar imagen de perfil en sesión
-            var perfil = await _userDal.GetPerfilUsuarioAsync(usuario.IdUsuario, usuario.IdUsuario);
-            if (perfil != null)
-            {
-                HttpContext.Session.SetString("ProfileImageUrl", perfil.ProfileImageUrl);
+                var usuario = new Usuario
+                {
+                    UserName = model.UserName,
+                    Email = model.Correo,
+                    PasswordHash = hash,
+                    PasswordSalt = salt,
+                    FchCreacion = System.DateTime.Now
+                };
+
+                await _userDal.CreateUserAsync(usuario);
+
+                var isComplete = await _userDal.IsProfileCompleteAsync(usuario.IdUsuario);
+
+                HttpContext.Session.SetInt32("IdUsuario", usuario.IdUsuario);
+                HttpContext.Session.SetString("UserName", usuario.UserName ?? "Usuario");
+                HttpContext.Session.SetString("UserEmail", usuario.Email ?? "");
+                HttpContext.Session.SetString("ProfileComplete", isComplete ? "true" : "false");
+                HttpContext.Session.SetString("Controls", isComplete ? "true" : "blocked");
+
+                // 🔧 Guardar imagen de perfil en sesión
+                var perfil = await _userDal.GetPerfilUsuarioAsync(usuario.IdUsuario, usuario.IdUsuario);
+                if (perfil != null)
+                {
+                    HttpContext.Session.SetString("ProfileImageUrl", perfil.ProfileImageUrl);
+                }
+                else
+                {
+                    HttpContext.Session.SetString("ProfileImageUrl", "/img/Rajesh.webp");
+                }
+
+                return Json(new { profileComplete = isComplete, id = usuario.IdUsuario });
             }
-            else
+            catch (InvalidOperationException ex)
             {
-                HttpContext.Session.SetString("ProfileImageUrl", "/img/Rajesh.webp");
+                _logger.LogError(ex, "Error de operación inválida durante el registro: {Message}", ex.Message);
+                return BadRequest("Error en el registro. Intenta nuevamente.");
             }
-
-            return Json(new { profileComplete = isComplete, id = usuario.IdUsuario });
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inesperado durante el registro.");
+                return StatusCode(500, "Error interno del servidor.");
+            }
         }
 
         // Helpers para hash de contraseña

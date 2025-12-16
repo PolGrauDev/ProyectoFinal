@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace ProyectoFinal.Controllers
 {
@@ -35,9 +36,9 @@ namespace ProyectoFinal.Controllers
                     System.IO.File.Delete(fullPath);
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"SafeDeleteProfileImage error: {ex.Message}");
+                // Error handling logic can be added here if needed
             }
         }
 
@@ -56,6 +57,10 @@ namespace ProyectoFinal.Controllers
                 return RedirectToAction("Main", "Home");
             }
 
+            // Obtener intereses disponibles y seleccionados
+            var allInterests = await _userDal.GetAllInterestsAsync();
+            var userInterests = await _userDal.GetUserInterestIdsAsync(id);
+
             var vm = new ModificarPerfilViewModel
             {
                 IdUsuario = user.IdUsuario,
@@ -69,7 +74,9 @@ namespace ProyectoFinal.Controllers
                 JustVisiting = true,
                 Countries = await _userDal.GetCountriesAsync(),
                 Languages = await _userDal.GetLanguagesAsync(),
-                SelectedLanguageIds = await _userDal.GetUserLanguageIdsAsync(id)
+                SelectedLanguageIds = await _userDal.GetUserLanguageIdsAsync(id),
+                Intereses = allInterests,
+                SelectedInteresIds = userInterests
             };
 
             return View(vm);
@@ -82,18 +89,34 @@ namespace ProyectoFinal.Controllers
         {
             try
             {
-                // Log para depuración
-                Console.WriteLine("--- Inicio de ModificarPerfil ---");
-                Console.WriteLine($"RemoveProfileImage: {model.RemoveProfileImage}");
-                Console.WriteLine($"ProfileImageFile: {model.ProfileImageFile?.FileName}");
+                // Validar que se seleccionen entre 1 y 5 intereses
+                if (model.SelectedInteresIds == null || model.SelectedInteresIds.Count == 0)
+                {
+                    ModelState.AddModelError("SelectedInteresIds", "Debes seleccionar al menos un interés.");
+                }
+                else if (model.SelectedInteresIds.Count > 5)
+                {
+                    ModelState.AddModelError("SelectedInteresIds", "No puedes seleccionar más de 5 intereses.");
+                }
+
+                if (model.SelectedInteresIds == null)
+                {
+                    model.SelectedInteresIds = new List<int>(); // Evitar referencia nula
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    model.Countries = await _userDal.GetCountriesAsync();
+                    model.Languages = await _userDal.GetLanguagesAsync();
+                    model.Intereses = await _userDal.GetAllInterestsAsync();
+                    return View(model);
+                }
 
                 var sessionId = HttpContext.Session.GetInt32("IdUsuario");
-                var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
+                var isLoggedIn = sessionId.HasValue; // Usar HasValue para evitar comparar int con null
 
-                // Validación: el usuario en sesión debe coincidir con el del modelo
-                if (!isLoggedIn || model.IdUsuario != sessionId)
+                if (!isLoggedIn || model.IdUsuario != sessionId.Value) // Usar sessionId.Value para la comparación
                 {
-                    Console.WriteLine("Usuario no autorizado o sesión no válida.");
                     return RedirectToAction("Main", "Home");
                 }
 
@@ -104,28 +127,21 @@ namespace ProyectoFinal.Controllers
                     if (model.FchNacim.Value.Date > DateTime.Today.AddYears(-edad)) edad--;
                     if (edad < 18)
                     {
-                        Console.WriteLine("Error: Usuario menor de edad.");
                         ModelState.AddModelError("FchNacim", "Debes tener al menos 18 años.");
                     }
                 }
 
                 if (!ModelState.IsValid)
                 {
-                    Console.WriteLine("Errores de validación en el modelo:");
-                    foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                    {
-                        Console.WriteLine($"Validation Error: {error.ErrorMessage}");
-                    }
-
                     model.Countries = await _userDal.GetCountriesAsync();
                     model.Languages = await _userDal.GetLanguagesAsync();
+                    model.Intereses = await _userDal.GetAllInterestsAsync();
                     return View(model);
                 }
 
                 var user = await _userDal.GetUserByIdAsync(model.IdUsuario);
                 if (user == null)
                 {
-                    Console.WriteLine("Usuario no encontrado.");
                     return NotFound();
                 }
 
@@ -139,19 +155,12 @@ namespace ProyectoFinal.Controllers
                 var baseDir = Path.Combine(_env.WebRootPath, "img", "profile");
                 Directory.CreateDirectory(baseDir);
 
-                if (model.RemoveProfileImage)
-                {
-                    Console.WriteLine("Eliminando imagen de perfil.");
-                    SafeDeleteProfileImage(user.FotoPerfil);
-                    user.FotoPerfil = "/img/Rajesh.webp";
-                }
-                else if (model.ProfileImageFile != null && model.ProfileImageFile.Length > 0)
+                if (model.ProfileImageFile != null && model.ProfileImageFile.Length > 0)
                 {
                     var ext = Path.GetExtension(model.ProfileImageFile.FileName).ToLowerInvariant();
                     var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp" };
                     if (!allowed.Contains(ext))
                     {
-                        Console.WriteLine("Formato de imagen no permitido.");
                         ModelState.AddModelError("ProfileImageFile", "Formato de imagen no permitido.");
                         return View(model);
                     }
@@ -178,6 +187,7 @@ namespace ProyectoFinal.Controllers
 
                 await _userDal.UpdateUserAsync(user);
                 await _userDal.UpdateUserLanguagesAsync(model.IdUsuario, model.SelectedLanguageIds);
+                await _userDal.UpdateUserInterestsAsync(model.IdUsuario, model.SelectedInteresIds);
 
                 var complete = await _userDal.IsProfileCompleteAsync(model.IdUsuario);
                 HttpContext.Session.SetString("ProfileComplete", complete ? "true" : "false");
@@ -189,9 +199,8 @@ namespace ProyectoFinal.Controllers
 
                 return RedirectToAction("PerfilUsuario", new { id = model.IdUsuario });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"Error en ModificarPerfil: {ex.Message}");
                 ModelState.AddModelError("", "Error al guardar el perfil.");
                 return View(model);
             }

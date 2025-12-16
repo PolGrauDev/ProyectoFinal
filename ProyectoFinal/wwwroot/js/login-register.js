@@ -10,12 +10,21 @@
         return /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{9,32}$/.test(pw || "");
     }
 
-    function setError(id, message) {
+    function setError(id, message, type = 'error') {
         const el = document.getElementById(id);
         if (!el) return;
+
         el.textContent = message || "";
         el.classList.toggle("visible", !!message);
         el.style.display = message ? "block" : "none";
+
+        if (type === 'success') {
+            el.style.backgroundColor = "green";
+            el.style.color = "white";
+        } else {
+            el.style.backgroundColor = "red";
+            el.style.color = "white";
+        }
     }
 
     // Lee el token antiforgery renderizado por @Html.AntiForgeryToken()
@@ -87,14 +96,13 @@
                         if (data && data.profileComplete === false) {
                             window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
                         } else {
-                            window.location.href = '/Home/Main';
+                            window.location.href = '/Actividad/Index';
                         }
                     } else {
                         const text = await res.text();
                         setError('login-error', text || 'Combinación email/contraseña inválida');
                     }
                 } catch (err) {
-                    console.error(err);
                     setError('login-error', 'Error de conexión con el servidor');
                 }
             });
@@ -145,16 +153,21 @@
                     if (res.ok) {
                         const data = await res.json().catch(() => null);
                         if (data && data.profileComplete === false) {
-                            window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
+                            setError('register-error', 'Usuario registrado con éxito', 'success');
+                            setTimeout(() => {
+                                window.location.href = '/Usuario/ModificarPerfil?id=' + encodeURIComponent(data.id);
+                            }, 2000);
                         } else {
-                            window.location.href = '/Home/Main';
+                            setError('register-error', 'Usuario registrado con éxito', 'success');
+                            setTimeout(() => {
+                                window.location.href = '/Home/Main';
+                            }, 2000);
                         }
                     } else {
                         const text = await res.text();
                         setError('register-error', text || 'Error en el registro');
                     }
                 } catch (err) {
-                    console.error(err);
                     setError('register-error', 'Error de conexión con el servidor');
                 }
             });

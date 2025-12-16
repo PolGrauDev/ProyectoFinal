@@ -125,20 +125,32 @@ namespace ProyectoFinal.DAL
             return _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        public Task<bool> UserNameExistsAsync(string userName)
+        public async Task<bool> UserNameExistsAsync(string userName)
         {
             if (string.IsNullOrWhiteSpace(userName))
                 throw new ArgumentException("El nombre de usuario no puede estar vacío.", nameof(userName));
 
-            return _context.Usuarios.AnyAsync(u => u.UserName == userName);
+            try
+            {
+                var exists = await _context.Usuarios.AsNoTracking().AnyAsync(u => u.UserName == userName);
+                _logger.LogInformation("Validación de existencia de UserName: {UserName}, Existe: {Exists}", userName, exists);
+                return exists;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al verificar la existencia del UserName: {UserName}", userName);
+                return false; // Ocultar el error devolviendo false
+            }
         }
 
-        public Task<bool> EmailExistsAsync(string email)
+        public async Task<bool> EmailExistsAsync(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
                 throw new ArgumentException("El email no puede estar vacío.", nameof(email));
 
-            return _context.Usuarios.AnyAsync(u => u.Email == email);
+            var exists = await _context.Usuarios.AnyAsync(u => u.Email == email);
+            _logger.LogInformation("Validación de existencia de Email: {Email}, Existe: {Exists}", email, exists);
+            return exists;
         }
 
         public async Task CreateUserAsync(Usuario usuario)
@@ -149,15 +161,22 @@ namespace ProyectoFinal.DAL
             {
                 _context.Usuarios.Add(usuario);
                 await _context.SaveChangesAsync();
+                _logger.LogInformation("Usuario creado exitosamente: {UserName}, Email: {Email}", usuario.UserName, usuario.Email);
+            }
+            catch (DbUpdateException dbEx) when (dbEx.InnerException is Microsoft.Data.SqlClient.SqlException sqlEx && sqlEx.Number == 2627)
+            {
+                var conflictField = sqlEx.Message.Contains("UserName") ? "UserName" : sqlEx.Message.Contains("Email") ? "Email" : "Unknown";
+                _logger.LogError(dbEx, "Conflicto de clave única al crear usuario. Campo: {ConflictField}, Usuario: {UserName}, Email: {Email}", conflictField, usuario.UserName, usuario.Email);
+                throw new InvalidOperationException($"El {conflictField} ya está registrado.", dbEx);
             }
             catch (DbUpdateException dbEx)
             {
-                _logger.LogError(dbEx, "Error de BD al crear usuario. Usuario: {Email}", usuario.Email);
+                _logger.LogError(dbEx, "Error de BD al crear usuario. Usuario: {UserName}, Email: {Email}", usuario.UserName, usuario.Email);
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error inesperado al crear usuario. Usuario: {Email}", usuario.Email);
+                _logger.LogError(ex, "Error inesperado al crear usuario. Usuario: {UserName}, Email: {Email}", usuario.UserName, usuario.Email);
                 throw;
             }
         }
@@ -304,7 +323,9 @@ namespace ProyectoFinal.DAL
                         Name = um.FkMedallaNavigation.NombreMedalla,
                         Level = um.FkMedallaNavigation.NivelMedalla
                     })
-                    .ToListAsync()
+                    .ToListAsync(),
+
+                AboutMe = user.SobreMi ?? string.Empty,
             };
         }
 
@@ -339,6 +360,37 @@ namespace ProyectoFinal.DAL
             catch
             {
             }
+        }
+
+        // Métodos para intereses
+        public async Task<List<Intere>> GetAllInterestsAsync()
+        {
+            return await _context.Interes.ToListAsync();
+        }
+
+        public async Task<List<int>> GetUserInterestIdsAsync(int userId)
+        {
+            return await _context.UsuarioInteres
+                .Where(ui => ui.FkUsuario == userId)
+                .Select(ui => ui.FkInteres)
+                .ToListAsync();
+        }
+
+        public async Task UpdateUserInterestsAsync(int userId, List<int> selectedInterestIds)
+        {
+            var existingInterests = _context.UsuarioInteres.Where(ui => ui.FkUsuario == userId);
+            _context.UsuarioInteres.RemoveRange(existingInterests);
+
+            foreach (var interestId in selectedInterestIds)
+            {
+                _context.UsuarioInteres.Add(new UsuarioIntere
+                {
+                    FkUsuario = userId,
+                    FkInteres = interestId
+                });
+            }
+
+            await _context.SaveChangesAsync();
         }
     }
 }
