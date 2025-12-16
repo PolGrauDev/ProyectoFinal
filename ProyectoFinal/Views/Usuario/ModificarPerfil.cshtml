@@ -129,7 +129,7 @@
                             else
                             {
                                 <button type="submit" asp-controller="Usuario" asp-action="ModificarPerfil" class="btn btn-primary">Guardar</button>
-                                <a asp-controller="Home" asp-action="Main" class="btn btn-secondary">Cerrar</a>
+                                <a asp-controller="Usuario" asp-action="PerfilUsuario" asp-route-id="@Model.IdUsuario" class="btn btn-secondary">Cerrar</a>
                             }
                         </div>
                     </form>
