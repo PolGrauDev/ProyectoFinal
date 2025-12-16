@@ -130,13 +130,15 @@
                            asp-controller="Help" asp-action="Help"><i class="bi bi-info-circle "></i> Ayuda</a>
                     </li>
                     <li>
-                    <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
-                       asp-controller="#" asp-action="#"><i class=" bi bi-gear me-2 "></i>Ajustes</a>
+                        <a class="nav-link text-white @(controlsFlag == "blocked" ? "disabled" : "")"
+                           asp-controller="Ajustes" asp-action="Index">
+                            <i class="bi bi-gear me-2"></i>Ajustes
+                        </a>
                     </li>
                 </ul>
                 <form asp-controller="Home" asp-action="Logout" method="post" class="logout-button mt-3">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-primary w-100">Cerrar sesión</button>
+                    <button type="submit" class="btn btn-pri    mary w-100">Cerrar sesión</button>
                 </form>
             </div>
         </div>
