@@ -25,10 +25,6 @@ namespace ProyectoFinal.Controllers
             model.InteresesDisponibles = _actividadDAL.GetInteresesToAList();
             model.IdiomasDisponibles = _idiomaDAL.GetAllIdiomas();
         }
-        //public IActionResult Index()
-        //{
-        //    _actividadDAL = actividadDAL;
-        //}
 
         public async Task<IActionResult> Index()
         {
@@ -151,7 +147,10 @@ namespace ProyectoFinal.Controllers
             }
 
             if (_actividadDAL.InsertarActividad(actividad))
+            {
+                TempData["SuccessMessage"] = "¡Actividad creada exitosamente!";
                 return RedirectToAction("Index", "Actividad");
+            }
             else
                 return View(model);
         }
@@ -182,6 +181,28 @@ namespace ProyectoFinal.Controllers
             model.ParticipantesActividad = participantes;
 
             return View(model);
+        }
+
+        public IActionResult UnirseActividad(int idActividad)
+        {
+            int idUsuario = (int)HttpContext.Session.GetInt32("IdUsuario");
+
+            var participantes = _actividadDAL.GetParticipantesInActividad(idActividad);
+            if (participantes.Any(p => p.FkUsuario == idUsuario))
+            {
+                return RedirectToAction("Index", "Actividad");
+            }
+
+            if (_actividadDAL.UnirUsuarioActividad(idActividad, idUsuario))
+            {
+                TempData["SuccessMessage"] = "Te has unido exitosamente a la actividad.";
+                return RedirectToAction("DetalleActividad", new { idActividad = idActividad });
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Ocurrió un error al intentar unirte a la actividad. Por favor, inténtalo de nuevo.";
+                return RedirectToAction("Index", "Actividad");
+            }
         }
     }
 }

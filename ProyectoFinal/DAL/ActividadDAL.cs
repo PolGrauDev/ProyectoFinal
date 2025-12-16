@@ -118,5 +118,26 @@ namespace ProyectoFinal.DAL
                 return new List<ActividadUsuario>();
             }
         }
+
+        public bool UnirUsuarioActividad(int idActividad, int idUsuario)
+        {
+            try
+            {
+                var actividadUsuario = new ActividadUsuario
+                {
+                    FkActividad = idActividad,
+                    FkUsuario = idUsuario
+                };
+
+                _context.ActividadUsuarios.Add(actividadUsuario);
+                _context.SaveChanges();
+
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
     }
 }

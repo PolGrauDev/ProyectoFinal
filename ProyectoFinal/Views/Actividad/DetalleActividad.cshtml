@@ -5,6 +5,13 @@
     var usuarioActualId = Context.Session.GetInt32("IdUsuario");
     var usuarioParticipa = Model.ParticipantesActividad.Any(p => p.FkUsuario == usuarioActualId);
 }
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 
 <main class="actividad-detalle container mt-4">
 
@@ -28,7 +35,7 @@
 
                         <div class="actividad-usuario text-center mb-4">
                             <a class="col-md-4" asp-controller="Usuario" asp-action="PerfilUsuario" style="color:black; text-decoration:none;"
-                        asp-route-id="@Model.AnfitrionVM.IdUsuario">
+                               asp-route-id="@Model.AnfitrionVM.IdUsuario">
                                 <img src="@Model.AnfitrionVM.FotoPerfil" 
                                      alt="Foto del usuario" 
                                      class="usuario-img rounded-circle d-block mx-auto mb-2" 
@@ -103,8 +110,17 @@
         }
         @if (Model.AnfitrionVM.IdUsuario != Context.Session.GetInt32("IdUsuario"))
         {
-            <button class="btn btn-secondary me-3">Apuntarse</button>
+            if (usuarioParticipa)
+            {
+                <button class="btn btn-success me-3" disabled>Apuntado</button>
+            }
+            else
+            {
+                <a asp-controller="Actividad" asp-action="UnirseActividad" asp-route-idActividad="@Model.actividadVM.IdActividad"
+                   class="btn btn-secondary me-3">Unirme</a>
+            }
         }
+      
         <a asp-controller="Actividad" asp-action="Index" class="btn btn-secondary" style="background-color:darkred;">Atrás</a>
         
     </section>
