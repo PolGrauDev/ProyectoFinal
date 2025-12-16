@@ -160,7 +160,7 @@
                         } else {
                             setError('register-error', 'Usuario registrado con éxito', 'success');
                             setTimeout(() => {
-                                window.location.href = '/Home/Main';
+                                window.location.href = '/Actividad/Index';
                             }, 2000);
                         }
                     } else {

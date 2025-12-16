@@ -54,7 +54,7 @@ namespace ProyectoFinal.Controllers
             // Validación: el usuario en sesión debe coincidir con el del modelo
             if (!isLoggedIn || user.UserName != sessionUserName)
             {
-                return RedirectToAction("Main", "Home");
+                return RedirectToAction("Index", "Actividad");
             }
 
             // Obtener intereses disponibles y seleccionados
@@ -117,7 +117,7 @@ namespace ProyectoFinal.Controllers
 
                 if (!isLoggedIn || model.IdUsuario != sessionId.Value) // Usar sessionId.Value para la comparación
                 {
-                    return RedirectToAction("Main", "Home");
+                    return RedirectToAction("Actividad", "Index");
                 }
 
                 // Validar edad mínima
@@ -195,7 +195,7 @@ namespace ProyectoFinal.Controllers
                 HttpContext.Session.SetString("ProfileImageUrl", user.FotoPerfil ?? "/img/Rajesh.webp");
 
                 if (!model.JustVisiting)
-                    return RedirectToAction("Main", "Home");
+                    return RedirectToAction("Index", "Actividad");
 
                 return RedirectToAction("PerfilUsuario", new { id = model.IdUsuario });
             }
