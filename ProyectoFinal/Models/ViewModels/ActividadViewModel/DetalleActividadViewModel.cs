@@ -13,8 +13,5 @@ namespace ProyectoFinal.Models.ViewModels.ActividadViewModel
         public Usuario AnfitrionVM { get; set; } = new Usuario();
 
         public List<ActividadUsuario> ParticipantesActividad { get; set; } = new List<ActividadUsuario>();
-
-        public List<ActividadUsuario> ParticipantesActividad { get; set; }
-
     }
 }
