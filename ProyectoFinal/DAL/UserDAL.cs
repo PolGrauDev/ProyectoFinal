@@ -1,24 +1,23 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
+﻿/*
+    UserDAL.cs
+    Capa de acceso a datos para operaciones relacionadas con usuarios.
+    Proporciona métodos para CRUD de usuarios, validaciones, gestión de intereses, idiomas y perfil completo.
+*/
+
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using ProyectoFinal.Models;
 using ProyectoFinal.Models.ViewModels;
 
 namespace ProyectoFinal.DAL
 {
-    /// <summary>
-    /// Data Access Layer para operaciones relacionadas con usuarios.
-    /// Implementación async, con logging y validación de perfil completo.
-    /// </summary>
     public class UserDAL
     {
+        // Contexto de base de datos y logger
         private readonly IntercambioCulturalContext _context;
         private readonly ILogger<UserDAL> _logger;
 
+        // Constructor: inyección de contexto y logger
         public UserDAL(IntercambioCulturalContext context, ILogger<UserDAL> logger)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
@@ -27,19 +26,19 @@ namespace ProyectoFinal.DAL
 
         public UserDAL() { }
 
+        // ======================================
+        // Obtener participantes de una actividad
+        // ======================================
         public List<Usuario> GetParticipantesActividad(int idActividad)
         {
             try
             {
                 List<ActividadUsuario> AU = _context.ActividadUsuarios.Where(acu => acu.FkActividad == idActividad).ToList();
-
                 List<Usuario> participantes = new List<Usuario>();
-
                 foreach (var au in AU)
                 {
                     participantes = _context.Usuarios.Where(u => u.IdUsuario == au.FkUsuario).ToList();
                 }
-
                 return participantes;
             }
             catch (Exception)
@@ -48,70 +47,9 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        //public Task<Usuario?>? GetUserByIdAsync(int idUsuario)
-        //{
-        //    try
-        //    {
-        //        return _context.Usuarios
-        //        .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
-        //    }
-        //    catch
-        //    {
-        //        return null;
-        //    }
-        //}
-
-        //public Task<Usuario?>? GetUserByEmailAsync(string email)
-        //{
-        //    try
-        //    {
-        //        return _context.Usuarios
-        //        .FirstOrDefaultAsync(u => u.Email == email);
-        //    }
-        //    catch
-        //    {
-        //        return null;
-        //    }
-        //}
-
-        //public Task<bool>? UserNameExistsAsync(string userName)
-        //{
-        //    try
-        //    {
-        //        return _context.Usuarios.AnyAsync(u => u.UserName == userName);
-        //    }
-        //    catch
-        //    {
-        //        return null;
-        //    }
-        //}
-
-        //public Task<bool>? EmailExistsAsync(string email)
-        //{
-        //    try
-        //    {
-        //        return _context.Usuarios.AnyAsync(u => u.Email == email);
-        //    }
-        //    catch
-        //    {
-        //        return null;
-        //    }
-        //}
-
-        //public async Task CreateUserAsync(Usuario usuario)
-        //{
-        //    try
-        //    {
-        //        _context.Usuarios.Add(usuario);
-        //        await _context.SaveChangesAsync();
-        //    }
-        //    catch { }
-        //}
-
-        // -------------------
-        // Métodos básicos
-        // -------------------
-
+        // ==========================
+        // Métodos básicos de usuario
+        // ==========================
         public Task<Usuario?> GetUserByIdAsync(int idUsuario)
         {
             return _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
@@ -121,7 +59,6 @@ namespace ProyectoFinal.DAL
         {
             if (string.IsNullOrWhiteSpace(email))
                 throw new ArgumentException("El email no puede estar vacío.", nameof(email));
-
             return _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email);
         }
 
@@ -129,7 +66,6 @@ namespace ProyectoFinal.DAL
         {
             if (string.IsNullOrWhiteSpace(userName))
                 throw new ArgumentException("El nombre de usuario no puede estar vacío.", nameof(userName));
-
             try
             {
                 var exists = await _context.Usuarios.AsNoTracking().AnyAsync(u => u.UserName == userName);
@@ -139,7 +75,7 @@ namespace ProyectoFinal.DAL
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al verificar la existencia del UserName: {UserName}", userName);
-                return false; // Ocultar el error devolviendo false
+                return false;
             }
         }
 
@@ -147,7 +83,6 @@ namespace ProyectoFinal.DAL
         {
             if (string.IsNullOrWhiteSpace(email))
                 throw new ArgumentException("El email no puede estar vacío.", nameof(email));
-
             var exists = await _context.Usuarios.AnyAsync(u => u.Email == email);
             _logger.LogInformation("Validación de existencia de Email: {Email}, Existe: {Exists}", email, exists);
             return exists;
@@ -156,7 +91,6 @@ namespace ProyectoFinal.DAL
         public async Task CreateUserAsync(Usuario usuario)
         {
             if (usuario == null) throw new ArgumentNullException(nameof(usuario));
-
             try
             {
                 _context.Usuarios.Add(usuario);
@@ -184,7 +118,6 @@ namespace ProyectoFinal.DAL
         public async Task UpdateUserAsync(Usuario usuario)
         {
             if (usuario == null) throw new ArgumentNullException(nameof(usuario));
-
             try
             {
                 _context.Usuarios.Update(usuario);
@@ -213,10 +146,9 @@ namespace ProyectoFinal.DAL
                 .FirstOrDefaultAsync();
         }
 
-        // -------------------
-        // Métodos adicionales trasladados del Controller
-        // -------------------
-
+        // ====================================================
+        // Métodos adicionales para países, idiomas e intereses
+        // ====================================================
         public async Task<List<SelectListItem>> GetCountriesAsync()
         {
             return await _context.Pais
@@ -244,7 +176,6 @@ namespace ProyectoFinal.DAL
             var validLanguageIds = await _context.Idiomas.Select(i => i.IdIdioma).ToListAsync();
             var existing = _context.IdiomaUsuarios.Where(ui => ui.FkUsuario == userId);
             _context.IdiomaUsuarios.RemoveRange(existing);
-
             foreach (var idIdioma in selectedLanguageIds)
             {
                 if (validLanguageIds.Contains(idIdioma))
@@ -263,7 +194,6 @@ namespace ProyectoFinal.DAL
         {
             var user = await GetUserByIdAsync(idUsuario);
             if (user == null) return null;
-
             return new PerfilUsuarioViewModel
             {
                 UserId = user.IdUsuario,
@@ -272,17 +202,14 @@ namespace ProyectoFinal.DAL
                 Address = "",
                 ProfileImageUrl = string.IsNullOrEmpty(user.FotoPerfil) ? "/img/Rajesh.webp" : user.FotoPerfil,
                 IsOwner = sessionUserId == user.IdUsuario,
-
                 Languages = await _context.IdiomaUsuarios
                     .Where(ui => ui.FkUsuario == idUsuario)
                     .Select(ui => ui.FkIdiomaNavigation.Idioma1)
                     .ToListAsync(),
-
                 Interests = await _context.UsuarioInteres
                     .Where(ui => ui.FkUsuario == idUsuario)
                     .Select(ui => ui.FkInteresNavigation.NomInteres)
                     .ToListAsync(),
-
                 Comments = await _context.Comentarios
                     .Where(c => c.FkUsuario == idUsuario)
                     .Select(c => new CommentViewModel
@@ -293,7 +220,6 @@ namespace ProyectoFinal.DAL
                         CreatedAt = DateTime.Now
                     })
                     .ToListAsync(),
-
                 Activities = await _context.Actividads
                     .Where(a => a.FkAnfitrion == idUsuario)
                     .OrderByDescending(a => a.FchActividad)
@@ -304,7 +230,6 @@ namespace ProyectoFinal.DAL
                         Date = a.FchActividad.ToDateTime(TimeOnly.MinValue)
                     })
                     .ToListAsync(),
-
                 Recipes = await _context.Receta
                     .Where(r => r.FkAutorReceta == idUsuario)
                     .OrderByDescending(r => r.FechaPublicacion)
@@ -315,7 +240,6 @@ namespace ProyectoFinal.DAL
                         PublishedAt = r.FechaPublicacion.ToDateTime(TimeOnly.MinValue)
                     })
                     .ToListAsync(),
-
                 Badges = await _context.UsuarioMedallas
                     .Where(um => um.FkUsuario == idUsuario)
                     .Select(um => new BadgeViewModel
@@ -324,12 +248,13 @@ namespace ProyectoFinal.DAL
                         Level = um.FkMedallaNavigation.NivelMedalla
                     })
                     .ToListAsync(),
-
                 AboutMe = user.SobreMi ?? string.Empty,
             };
         }
 
-        // Implementación de IUserRepository
+        // ==========================================
+        // Métodos para obtener y actualizar usuarios
+        // ==========================================
         public Task<Usuario?> GetByIdAsync(int id)
         {
             return GetUserByIdAsync(id);
@@ -353,7 +278,6 @@ namespace ProyectoFinal.DAL
             {
                 user.PasswordSalt = salt;
                 user.PasswordHash = hash;
-
                 _context.Update(user);
                 _context.SaveChanges();
             }
@@ -362,7 +286,9 @@ namespace ProyectoFinal.DAL
             }
         }
 
+        // ======================
         // Métodos para intereses
+        // ======================
         public async Task<List<Intere>> GetAllInterestsAsync()
         {
             return await _context.Interes.ToListAsync();
@@ -380,7 +306,6 @@ namespace ProyectoFinal.DAL
         {
             var existingInterests = _context.UsuarioInteres.Where(ui => ui.FkUsuario == userId);
             _context.UsuarioInteres.RemoveRange(existingInterests);
-
             foreach (var interestId in selectedInterestIds)
             {
                 _context.UsuarioInteres.Add(new UsuarioIntere
@@ -389,7 +314,6 @@ namespace ProyectoFinal.DAL
                     FkInteres = interestId
                 });
             }
-
             await _context.SaveChangesAsync();
         }
     }

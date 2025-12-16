@@ -1,3 +1,12 @@
+/*
+    site.css
+    Archivo de estilos principal para la aplicación.
+    Define variables, reseteo, layout general, navbar, footer, formularios, modales, offcanvas y estilos responsive.
+*/
+
+/* =========================
+   Variables globales (root)
+   ========================= */
 :root {
     --bg-red: #c62828;
     --bg-red-dark: #b71c1c;
@@ -5,11 +14,12 @@
     --footer-height: 64px;
 }
 
-/* RESET Y BASE */
+/* ====================
+   Reset y estilos base
+   ==================== */
 *, *::before, *::after {
     box-sizing: border-box;
 }
-
 html, body {
     height: 100%;
     margin: 0;
@@ -19,46 +29,45 @@ html, body {
     color: #222;
 }
 
-/* FONDO LOGIN */
+/* ==============
+   Fondo de login
+   ============== */
 .login-background {
     position: relative;
     overflow: hidden;
 }
-
-    .login-background::before {
-        content: "";
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: url('/img/LoginWallpaperDesktop.png') center/cover no-repeat fixed;
-        transform: scaleX(-1);
-        z-index: 0;
-    }
-
+.login-background::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('/img/LoginWallpaperDesktop.png') center/cover no-repeat fixed;
+    transform: scaleX(-1);
+    z-index: 0;
+}
 @media (max-width: 576px) {
     .login-background::before {
         background: url('/img/LoginWallpaperMobile.jpg') center/cover no-repeat fixed;
         transform: none;
     }
 }
-
 body.login-background #content-shell {
     background: transparent;
 }
-
 .main-background {
     background: none;
 }
 
-/* LAYOUT GENERAL */
+/* ==============
+   Layout general
+   ============== */
 .layout-vertical {
     display: flex;
     flex-direction: column;
     height: 100%;
 }
-
 #content-shell {
     position: relative;
     height: calc(100vh - var(--navbar-height) - var(--footer-height));
@@ -68,38 +77,34 @@ body.login-background #content-shell {
     overflow-x: hidden;
     background: #fff;
 }
-
 .main-content {
     padding: 16px;
 }
 
-/* NAVBAR */
+/* ======
+   Navbar
+   ====== */
 .navbar {
     background-color: var(--bg-red) !important;
     min-height: var(--navbar-height);
     padding: 0.5rem 1rem;
-
 }
-
-    .navbar.fixed-top {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 1052;
-        height: var(--navbar-height);
-    }
-
+.navbar.fixed-top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1052;
+    height: var(--navbar-height);
+}
 .brand-img {
     width: clamp(120px, 15vw, 180px);
     height: auto;
 }
-
 .search-form {
     flex-grow: 1;
     max-width: 600px;
 }
-
 .search-input {
     width: 100%;
     padding: 0.5rem 1rem;
@@ -107,14 +112,15 @@ body.login-background #content-shell {
     font-size: 1rem;
 }
 
-/* AVATAR */
+/* =================
+   Avatar de usuario
+   ================= */
 .avatar-img {
     width: 40px;
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
 }
-
 .offcanvas .profile-header .avatar-img {
     width: 96px;
     height: 96px;
@@ -122,38 +128,36 @@ body.login-background #content-shell {
     object-fit: cover;
 }
 
-/* DROPDOWN USUARIO */
+/* ===================
+   Dropdown de usuario
+   =================== */
 .user-dropdown {
     position: relative;
 }
-
-    .user-dropdown .dropdown-menu {
-        position: fixed !important;
-        top: var(--navbar-height);
-        right: 0 !important;
-        left: auto !important;
-        margin: 0 !important;
-        border-radius: 0 0 0 12px !important;
-        border: none !important;
-        box-shadow: none !important;
-        background-color: var(--bg-red) !important;
-        z-index: 1051;
-        min-width: 220px;
-        max-width: 320px;
-        transform: translateX(0) !important;
-    }
-
+.user-dropdown .dropdown-menu {
+    position: fixed !important;
+    top: var(--navbar-height);
+    right: 0 !important;
+    left: auto !important;
+    margin: 0 !important;
+    border-radius: 0 0 0 12px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background-color: var(--bg-red) !important;
+    z-index: 1051;
+    min-width: 220px;
+    max-width: 320px;
+    transform: translateX(0) !important;
+}
 .dropdown-menu.bg-red .dropdown-item {
     color: #fff;
     padding: 0.5rem 0.75rem;
     border-radius: 0;
     text-decoration: none;
 }
-
 .dropdown-menu.bg-red form {
     margin: 0;
 }
-
 .dropdown-menu.bg-red button.btn-primary {
     width: 100%;
     border-radius: 6px;
@@ -161,7 +165,9 @@ body.login-background #content-shell {
     box-shadow: none;
 }
 
-/* NEUTRALIZACIÓN DE HOVER/FOCUS */
+/* =============================
+   Neutralización de hover/focus
+   ============================= */
 .navbar .btn-outline-light,
 .navbar .btn-outline-light:hover,
 .navbar .btn-outline-light:focus,
@@ -185,7 +191,9 @@ body.login-background #content-shell {
     transition: none !important;
 }
 
-/* FOOTER */
+/* ======
+   Footer
+   ====== */
 .footer {
     background-color: var(--bg-red) !important;
     min-height: var(--footer-height);
@@ -195,22 +203,22 @@ body.login-background #content-shell {
     padding: 0 1rem;
     color: #fff;
 }
-
-    .footer.fixed-bottom {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 1030;
-        height: var(--footer-height);
-    }
-
+.footer.fixed-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    height: var(--footer-height);
+}
 .footer-right {
     font-size: .95rem;
     font-style: italic;
 }
 
-/* MODAL LOGIN/REGISTRO */
+/* ====================
+   Modal login/registro
+   ==================== */
 .custom-modal-centered {
     position: fixed;
     top: var(--navbar-height);
@@ -224,7 +232,6 @@ body.login-background #content-shell {
     justify-content: center;
     min-height: calc(100vh - var(--navbar-height) - var(--footer-height));
 }
-
 @media (min-width: 768px) {
     .custom-modal-centered {
         left: auto;
@@ -233,7 +240,6 @@ body.login-background #content-shell {
         justify-content: flex-end;
     }
 }
-
 .login .modal-content {
     width: 100%;
     border-radius: 12px;
@@ -243,7 +249,6 @@ body.login-background #content-shell {
     border: none;
     overflow: hidden;
 }
-
 .login .form-control {
     border-radius: 8px;
     border: 1px solid #d0d0d0;
@@ -254,11 +259,9 @@ body.login-background #content-shell {
     font-size: 1rem;
     margin-top: .75rem;
 }
-
-    .login .form-control::placeholder {
-        color: rgba(0,0,0,.55);
-    }
-
+.login .form-control::placeholder {
+    color: rgba(0,0,0,.55);
+}
 .error {
     display: none;
     background-color: var(--bg-red);
@@ -271,28 +274,23 @@ body.login-background #content-shell {
     font-size: .95rem;
     margin-bottom: .75rem;
 }
-
-    .error.visible {
-        display: block;
-    }
-
+.error.visible {
+    display: block;
+}
 .login .modal-footer {
     padding: .75rem 0;
     background: transparent;
     border-top: none;
 }
-
-    .login .modal-footer .link-danger {
-        color: var(--bg-red);
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-        .login .modal-footer .link-danger:hover {
-            color: var(--bg-red-dark);
-            text-decoration: underline;
-        }
-
+.login .modal-footer .link-danger {
+    color: var(--bg-red);
+    font-weight: 600;
+    text-decoration: none;
+}
+.login .modal-footer .link-danger:hover {
+    color: var(--bg-red-dark);
+    text-decoration: underline;
+}
 .btn-login {
     border-radius: 8px;
     font-size: 15px;
@@ -305,66 +303,57 @@ body.login-background #content-shell {
     transition: background .15s ease, border-color .15s ease;
     cursor: pointer;
 }
+.btn-login:hover {
+    background: var(--bg-red-dark);
+    border-color: var(--bg-red-dark);
+}
 
-    .btn-login:hover {
-        background: var(--bg-red-dark);
-        border-color: var(--bg-red-dark);
-    }
-
-/* OFFCANVAS */
+/* =================
+   Offcanvas lateral
+   ================= */
 .offcanvas.bg-red {
     background-color: var(--bg-red) !important;
     color: #fff;
 }
-
 .offcanvas {
     z-index: 1050;
 }
+.offcanvas .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+}
+.offcanvas .profile-header {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+.offcanvas .profile-header h5 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+.offcanvas .profile-header p {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+.offcanvas .nav-link {
+    color: #fff;
+    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none;
+}
+.offcanvas .logout-button {
+    margin-top: 1rem;
+}
 
-    .offcanvas .offcanvas-body {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding-bottom: 1rem;
-    }
-
-    .offcanvas .profile-header {
-        text-align: center;
-        margin-bottom: 1rem;
-    }
-
-        .offcanvas .profile-header h5 {
-            margin: 0;
-            font-size: 1.1rem;
-        }
-
-        .offcanvas .profile-header p {
-            margin: 0;
-            font-size: 0.9rem;
-            opacity: 0.85;
-        }
-
-    .offcanvas .nav-link {
-        color: #fff;
-        font-size: 1rem;
-        padding: 0.5rem 0.75rem;
-        text-decoration: none;
-    }
-
-    .offcanvas .logout-button {
-        margin-top: 1rem;
-    }
-
-/* ============================================================
-   AJUSTES RESPONSIVE PARA MÓVIL
-   ============================================================ */
+/* ==============================
+   Responsive: ajustes para móvil
+   ============================== */
 @media (max-width: 768px) {
-    /* Redefinir altura navbar para evitar solapamiento */
     :root {
-        --navbar-height: 120px; /* ajusta según la altura real de tu navbar en móvil */
+        --navbar-height: 120px;
     }
-
-    /* Contenido scrollable entre navbar y footer */
     .main-content {
         padding: 1rem;
         height: calc(100vh - var(--navbar-height) - var(--footer-height));
@@ -373,23 +362,19 @@ body.login-background #content-shell {
         overflow-y: auto;
         overflow-x: hidden;
     }
-
-        .main-content > .container,
-        .main-content > .row,
-        .main-content > div {
-            max-width: 100%;
-            padding-left: 1rem;
-            padding-right: 1rem;
-        }
-
-        .main-content h1,
-        .main-content h2,
-        .main-content p {
-            font-size: 1rem;
-            word-break: break-word;
-        }
-
-    /* Navbar más alta para contener buscador */
+    .main-content > .container,
+    .main-content > .row,
+    .main-content > div {
+        max-width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .main-content h1,
+    .main-content h2,
+    .main-content p {
+        font-size: 1rem;
+        word-break: break-word;
+    }
     .navbar {
         display: flex;
         flex-direction: column;
@@ -398,54 +383,40 @@ body.login-background #content-shell {
         min-height: var(--navbar-height);
         z-index: 1052;
     }
-
-        /* Reorganiza elementos en grid */
-        .navbar .container-fluid {
-            display: grid !important;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: auto auto;
-            gap: 0.4rem;
-        }
-
-        /* Botón offcanvas arriba a la izquierda */
-        .navbar .btn-outline-light {
-            justify-self: start;
-            padding: 0.35rem 0.6rem;
-            font-size: 0.85rem;
-            margin: 0;
-        }
-
-        /* Logo arriba a la derecha */
-        .navbar .brand-title {
-            justify-self: end;
-            margin: 0;
-        }
-
-        .navbar .brand-img {
-            max-height: 36px;
-        }
-
-    /* Buscador debajo, contenido en navbar */
+    .navbar .container-fluid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 0.4rem;
+    }
+    .navbar .btn-outline-light {
+        justify-self: start;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+    .navbar .brand-title {
+        justify-self: end;
+        margin: 0;
+    }
+    .navbar .brand-img {
+        max-height: 36px;
+    }
     .search-form {
         grid-column: 1 / span 2;
         width: 100%;
         max-width: 100%;
         margin: 0;
     }
-
     .search-input {
         font-size: 0.85rem;
         padding: 0.35rem 0.75rem;
         height: 34px;
         border-radius: 40px;
     }
-
-    /* Oculta dropdown y saludo en móvil */
     .navbar .user-dropdown {
         display: none !important;
     }
-
-    /* Footer fijo abajo */
     .footer {
         min-height: var(--footer-height);
         padding: 0.5rem 1rem;
@@ -456,14 +427,10 @@ body.login-background #content-shell {
         color: #fff;
         z-index: 1030;
     }
-
-    /* Offcanvas más estrecho y por encima de navbar */
     .offcanvas-start {
         max-width: 80%;
         z-index: 1065;
     }
-
-    /* Fondo visible en Index móvil */
     body.login-background #content-shell {
         margin-top: var(--navbar-height);
         margin-bottom: var(--footer-height);
@@ -472,7 +439,6 @@ body.login-background #content-shell {
         overflow-x: hidden;
         background: transparent;
     }
-
     body.login-background .main-content {
         padding: 1rem;
     }

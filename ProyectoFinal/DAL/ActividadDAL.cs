@@ -1,26 +1,36 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿/*
+    ActividadDAL.cs
+    Capa de acceso a datos para la gestión de actividades.
+    Proporciona métodos para obtener, insertar, validar y gestionar actividades y sus participantes.
+*/
+
+using Microsoft.EntityFrameworkCore;
 using ProyectoFinal.Models;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace ProyectoFinal.DAL
 {
     public class ActividadDAL
     {
+        // Contexto de base de datos
         private readonly IntercambioCulturalContext _context;
 
+        // Constructor: inyección de contexto
         public ActividadDAL(IntercambioCulturalContext context)
         {
             _context = context;
         }
 
-
+        // =============================================
+        // Obtener una actividad por ID (sin relaciones)
+        // =============================================
         public Task<Actividad?> GetActividadByID(int idActividad)
         {
             return _context.Actividads.FirstOrDefaultAsync(a => a.IdActividad == idActividad);
         }
 
+        // ========================================================
+        // Verificar si una actividad existe por ID, nombre y fecha
+        // ========================================================
         public bool ActividadExists(int id, string nombreActividad, DateOnly fechaActividad)
         {
             try
@@ -40,13 +50,15 @@ namespace ProyectoFinal.DAL
             }
         }
 
+        // ============================
+        // Insertar una nueva actividad
+        // ============================
         public bool InsertarActividad(Actividad actividad)
         {
             try
-        {
+            {
                 _context.Actividads.Add(actividad);
                 _context.SaveChanges();
-
                 return true;
             }
             catch (Exception)
@@ -55,15 +67,19 @@ namespace ProyectoFinal.DAL
             }
         }
 
+        // =======================================
+        // Obtener actividades por ID de anfitrión
+        // =======================================
         public async Task<IEnumerable<Actividad>> GetByHostIdAsync(int hostId)
         {
             var query = _context.Actividads
                 .Where(a => a.FkAnfitrion == hostId);
-
             return await query.ToListAsync();
         }
 
-        // TRAER TODAS LAS ACTIVIDADES (CON RELACIONES)
+        // ============================================
+        // Obtener todas las actividades con relaciones
+        // ============================================
         public async Task<List<Actividad>> GetActividadesAsync()
         {
             return await _context.Actividads
@@ -75,7 +91,9 @@ namespace ProyectoFinal.DAL
                 .ToListAsync();
         }
 
-        // UNA ACTIVIDAD POR ID
+        // =============================================
+        // Obtener una actividad por ID (con relaciones)
+        // =============================================
         public async Task<Actividad?> GetActividadByIdAsync(int id)
         {
             return await _context.Actividads
@@ -85,6 +103,9 @@ namespace ProyectoFinal.DAL
                 .FirstOrDefaultAsync(a => a.IdActividad == id);
         }
 
+        // ==========================
+        // Obtener lista de intereses
+        // ==========================
         public List<Intere> GetInteresesToAList()
         {
             try
@@ -98,6 +119,9 @@ namespace ProyectoFinal.DAL
             }
         }
 
+        // ======================================
+        // Obtener participantes de una actividad
+        // ======================================
         public List<ActividadUsuario> GetParticipantesInActividad(int IdActividad)
         {
             try
@@ -112,6 +136,9 @@ namespace ProyectoFinal.DAL
             }
         }
 
+        // ============================
+        // Unir usuario a una actividad
+        // ============================
         public bool UnirUsuarioActividad(int idActividad, int idUsuario)
         {
             try
@@ -121,10 +148,8 @@ namespace ProyectoFinal.DAL
                     FkActividad = idActividad,
                     FkUsuario = idUsuario
                 };
-
                 _context.ActividadUsuarios.Add(actividadUsuario);
                 _context.SaveChanges();
-
                 return true;
             }
             catch (Exception)

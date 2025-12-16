@@ -1,34 +1,36 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Hosting;
+﻿/*
+    UsuarioController.cs
+    Controlador para la gestión de usuarios.
+    Incluye acciones para modificar perfil, ver perfil y utilidades de manejo de imágenes de perfil.
+*/
+
+using Microsoft.AspNetCore.Mvc;
 using ProyectoFinal.DAL;
-using ProyectoFinal.Models;
 using ProyectoFinal.Models.ViewModels;
-using System;
-using System.IO;
-using System.Threading.Tasks;
-using System.Linq;
-using System.Collections.Generic;
 
 namespace ProyectoFinal.Controllers
 {
     public class UsuarioController : Controller
     {
+        // Dependencias de acceso a datos y entorno web
         private readonly UserDAL _userDal;
         private readonly IWebHostEnvironment _env;
 
+        // Constructor: inyección de dependencias
         public UsuarioController(UserDAL userDal, IWebHostEnvironment env)
         {
             _userDal = userDal;
             _env = env;
         }
 
+        // ===================================================
+        // Utilidad: Eliminar imagen de perfil de forma segura
+        // ===================================================
         private void SafeDeleteProfileImage(string? relativeUrl)
         {
             if (string.IsNullOrWhiteSpace(relativeUrl)) return;
             var trimmed = relativeUrl.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString());
             var fullPath = Path.Combine(_env.WebRootPath, trimmed);
-
             try
             {
                 if (System.IO.File.Exists(fullPath))
@@ -38,29 +40,27 @@ namespace ProyectoFinal.Controllers
             }
             catch (Exception)
             {
-                // Error handling logic can be added here if needed
+                // Manejo de error opcional
             }
         }
 
-        // GET: /Usuario/ModificarPerfil
+        // ==========================================================
+        // Acción: Mostrar formulario de modificación de perfil (GET)
+        // ==========================================================
         public async Task<IActionResult> ModificarPerfil(int id)
         {
             var user = await _userDal.GetUserByIdAsync(id);
             if (user == null) return NotFound();
-
             var sessionUserName = HttpContext.Session.GetString("UserName");
             var isLoggedIn = HttpContext.Session.GetInt32("IdUsuario") != null;
-
-            // Validación: el usuario en sesión debe coincidir con el del modelo
+            // Validar que el usuario en sesión coincida con el solicitado
             if (!isLoggedIn || user.UserName != sessionUserName)
             {
                 return RedirectToAction("Index", "Actividad");
             }
-
-            // Obtener intereses disponibles y seleccionados
+            // Obtener intereses y datos relacionados
             var allInterests = await _userDal.GetAllInterestsAsync();
             var userInterests = await _userDal.GetUserInterestIdsAsync(id);
-
             var vm = new ModificarPerfilViewModel
             {
                 IdUsuario = user.IdUsuario,
@@ -78,18 +78,19 @@ namespace ProyectoFinal.Controllers
                 Intereses = allInterests,
                 SelectedInteresIds = userInterests
             };
-
             return View(vm);
         }
 
-        // POST: /Usuario/ModificarPerfil
+        // ==============================================
+        // Acción: Procesar modificación de perfil (POST)
+        // ==============================================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ModificarPerfil(ModificarPerfilViewModel model)
         {
             try
             {
-                // Validar que se seleccionen entre 1 y 5 intereses
+                // Validar selección de intereses
                 if (model.SelectedInteresIds == null || model.SelectedInteresIds.Count == 0)
                 {
                     ModelState.AddModelError("SelectedInteresIds", "Debes seleccionar al menos un interés.");
@@ -98,12 +99,10 @@ namespace ProyectoFinal.Controllers
                 {
                     ModelState.AddModelError("SelectedInteresIds", "No puedes seleccionar más de 5 intereses.");
                 }
-
                 if (model.SelectedInteresIds == null)
                 {
-                    model.SelectedInteresIds = new List<int>(); // Evitar referencia nula
+                    model.SelectedInteresIds = new List<int>();
                 }
-
                 if (!ModelState.IsValid)
                 {
                     model.Countries = await _userDal.GetCountriesAsync();
@@ -111,15 +110,13 @@ namespace ProyectoFinal.Controllers
                     model.Intereses = await _userDal.GetAllInterestsAsync();
                     return View(model);
                 }
-
                 var sessionId = HttpContext.Session.GetInt32("IdUsuario");
-                var isLoggedIn = sessionId.HasValue; // Usar HasValue para evitar comparar int con null
-
-                if (!isLoggedIn || model.IdUsuario != sessionId.Value) // Usar sessionId.Value para la comparación
+                var isLoggedIn = sessionId.HasValue;
+                // Validar que el usuario en sesión coincida con el modelo
+                if (!isLoggedIn || model.IdUsuario != sessionId.Value)
                 {
                     return RedirectToAction("Actividad", "Index");
                 }
-
                 // Validar edad mínima
                 if (model.FchNacim.HasValue)
                 {
@@ -130,7 +127,6 @@ namespace ProyectoFinal.Controllers
                         ModelState.AddModelError("FchNacim", "Debes tener al menos 18 años.");
                     }
                 }
-
                 if (!ModelState.IsValid)
                 {
                     model.Countries = await _userDal.GetCountriesAsync();
@@ -138,23 +134,19 @@ namespace ProyectoFinal.Controllers
                     model.Intereses = await _userDal.GetAllInterestsAsync();
                     return View(model);
                 }
-
                 var user = await _userDal.GetUserByIdAsync(model.IdUsuario);
                 if (user == null)
                 {
                     return NotFound();
                 }
-
                 user.Email = model.Email;
                 user.FchNacim = model.FchNacim.HasValue ? DateOnly.FromDateTime(model.FchNacim.Value) : null;
                 user.FkPaisOrigen = model.FkPaisOrigen;
                 user.FkPaisResidencia = model.FkPaisResidencia;
                 user.SobreMi = model.SobreMi;
-
-                // Imagen de perfil
+                // Manejo de imagen de perfil
                 var baseDir = Path.Combine(_env.WebRootPath, "img", "profile");
                 Directory.CreateDirectory(baseDir);
-
                 if (model.ProfileImageFile != null && model.ProfileImageFile.Length > 0)
                 {
                     var ext = Path.GetExtension(model.ProfileImageFile.FileName).ToLowerInvariant();
@@ -164,19 +156,16 @@ namespace ProyectoFinal.Controllers
                         ModelState.AddModelError("ProfileImageFile", "Formato de imagen no permitido.");
                         return View(model);
                     }
-
                     foreach (var aext in allowed)
                     {
                         SafeDeleteProfileImage($"/img/profile/{model.IdUsuario}{aext}");
                     }
-
                     var fileName = $"{model.IdUsuario}{ext}";
                     var savePath = Path.Combine(baseDir, fileName);
                     using (var stream = new FileStream(savePath, FileMode.Create))
                     {
                         await model.ProfileImageFile.CopyToAsync(stream);
                     }
-
                     user.FotoPerfil = $"/img/profile/{fileName}";
                 }
                 else
@@ -184,19 +173,15 @@ namespace ProyectoFinal.Controllers
                     if (string.IsNullOrEmpty(user.FotoPerfil))
                         user.FotoPerfil = "/img/Rajesh.webp";
                 }
-
                 await _userDal.UpdateUserAsync(user);
                 await _userDal.UpdateUserLanguagesAsync(model.IdUsuario, model.SelectedLanguageIds);
                 await _userDal.UpdateUserInterestsAsync(model.IdUsuario, model.SelectedInteresIds);
-
                 var complete = await _userDal.IsProfileCompleteAsync(model.IdUsuario);
                 HttpContext.Session.SetString("ProfileComplete", complete ? "true" : "false");
                 HttpContext.Session.SetString("Controls", complete ? "true" : "blocked");
                 HttpContext.Session.SetString("ProfileImageUrl", user.FotoPerfil ?? "/img/Rajesh.webp");
-
                 if (!model.JustVisiting)
                     return RedirectToAction("Index", "Actividad");
-
                 return RedirectToAction("PerfilUsuario", new { id = model.IdUsuario });
             }
             catch (Exception)
@@ -206,12 +191,13 @@ namespace ProyectoFinal.Controllers
             }
         }
 
-        // GET: /Usuario/PerfilUsuario
+        // =============================
+        // Acción: Ver perfil de usuario
+        // =============================
         public async Task<IActionResult> PerfilUsuario(int id)
         {
             var vm = await _userDal.GetPerfilUsuarioAsync(id, HttpContext.Session.GetInt32("IdUsuario"));
             if (vm == null) return NotFound();
-
             return View(vm);
         }
     }

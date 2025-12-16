@@ -1,20 +1,23 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿/*
+    AccountViewModel.cs
+    ViewModel que agrupa los modelos de registro y login para la gestión de cuentas.
+    Incluye validaciones para los datos de usuario y autenticación.
+*/
+
+using System.ComponentModel.DataAnnotations;
 
 namespace ProyectoFinal.Models.ViewModels
 {
-    /// <summary>
-    /// ViewModel que agrupa modelos de cuenta (registro y login) para las vistas/acciones.
-    /// </summary>
+    // ViewModel principal para la gestión de cuenta (registro y login)
     public class AccountViewModel
     {
+        // ViewModel para registro
         public required RegisterViewModel Register { get; set; }
+        // ViewModel para login
         public required LoginViewModel Login { get; set; }
     }
 
-    /// <summary>
-    /// Datos para el registro de un usuario.
-    /// Contiene validaciones coherentes con la BD y con la lógica del controlador.
-    /// </summary>
+    // ViewModel para el registro de usuario
     public class RegisterViewModel
     {
         [Required]
@@ -32,9 +35,7 @@ namespace ProyectoFinal.Models.ViewModels
         public required string Password { get; set; }
     }
 
-    /// <summary>
-    /// Datos para el login.
-    /// </summary>
+    // ViewModel para el login de usuario
     public class LoginViewModel
     {
         [Required]

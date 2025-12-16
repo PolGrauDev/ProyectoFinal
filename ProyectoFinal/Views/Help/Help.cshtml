@@ -1,46 +1,47 @@
-﻿@{
+﻿@* 
+    Help.cshtml
+    Vista para el Centro de Ayuda.
+    Incluye buscador, preguntas frecuentes (FAQ) y estilos personalizados para la sección de ayuda.
+*@
+
+@{
     ViewData["Title"] = "Centro de Ayuda";
 }
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-
 <style>
+    /* Fondo del encabezado de ayuda */
     .header-bg {
         background: linear-gradient(180deg, #C21807 0%, #E53935 100%);
         padding: 40px 0;
         text-align: center;
         color: white;
     }
-
+    /* Caja de búsqueda */
     .search-box {
         max-width: 650px;
         margin: auto;
         margin-top: 20px;
     }
-
+    /* Sección de preguntas frecuentes */
     .faq-section {
         max-width: 900px;
         margin: auto;
         margin-top: 40px;
         margin-bottom: 60px;
     }
-
     .faq-title {
         font-weight: bold;
         font-size: 1.3rem;
         margin-bottom: 15px;
     }
-
     .accordion-button {
         font-weight: 500;
         background-color: white;
         color: #222;
     }
-
-        .accordion-button:hover {
-            background-color: #f8f8f8;
-        }
-
+    .accordion-button:hover {
+        background-color: #f8f8f8;
+    }
     .accordion-body {
         background-color: #fff5f9;
         font-size: 0.95rem;
@@ -49,11 +50,9 @@
 
 <div class="header-bg">
     <h1><strong>¿Qué estás buscando?</strong></h1>
-
     <div class="search-box">
         <input type="text" class="form-control form-control-lg" placeholder="Escribe tu consulta aquí...">
     </div>
-
     <p class="mt-3">
         ✨ Cuanto más expliques, mejor podremos ayudarte. ¡Intenta escribir una oración completa!
     </p>
@@ -61,10 +60,8 @@
 
 <div class="faq-section">
     <h3 class="faq-title">Preguntas Frecuentes</h3>
-
     <div class="accordion" id="faqAccordion">
-
-        <!-- FAQ 1 -->
+        @* Pregunta frecuente 1 *@
         <div class="accordion-item">
             <h2 class="accordion-header" id="heading1">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="false" aria-controls="faq1">
@@ -80,8 +77,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- FAQ 2 -->
+        @* Pregunta frecuente 2 *@
         <div class="accordion-item">
             <h2 class="accordion-header" id="heading2">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
@@ -95,8 +91,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- FAQ 3 -->
+        @* Pregunta frecuente 3 *@
         <div class="accordion-item">
             <h2 class="accordion-header" id="heading3">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
@@ -113,8 +108,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- FAQ 4 -->
+        @* Pregunta frecuente 4 *@
         <div class="accordion-item">
             <h2 class="accordion-header" id="heading4">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
@@ -127,8 +121,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- FAQ 6 -->
+        @* Pregunta frecuente 5 *@
         <div class="accordion-item">
             <h2 class="accordion-header" id="heading6">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" aria-expanded="false" aria-controls="faq5">
@@ -142,9 +135,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- FAQ 7-->
-        <!-- FAQ 6 -->
+        @* Pregunta frecuente 6 *@
         <div class="accordion-item">
             <h2 class="accordion-header" id="heading6">
                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6" aria-expanded="false" aria-controls="faq6">
@@ -161,10 +152,5 @@
                 </div>
             </div>
         </div>
-
-
-
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

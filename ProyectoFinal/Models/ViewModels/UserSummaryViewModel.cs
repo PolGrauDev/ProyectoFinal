@@ -1,23 +1,18 @@
-﻿namespace ProyectoFinal.Models.ViewModels
+﻿/*
+    UserSummaryViewModel.cs
+    ViewModel para representar un resumen del usuario en las vistas.
+    Incluye identificador, nombre de usuario y correo electrónico.
+*/
+
+namespace ProyectoFinal.Models.ViewModels
 {
-    /// <summary>
-    /// ViewModel para representar un resumen del usuario en las vistas.
-    /// </summary>
     public class UserSummaryViewModel
     {
-        /// <summary>
-        /// Identificador único del usuario.
-        /// </summary>
+        // Identificador único del usuario
         public int IdUsuario { get; set; }
-
-        /// <summary>
-        /// Nombre de usuario (puede ser null si no está definido).
-        /// </summary>
+        // Nombre de usuario (puede ser null si no está definido)
         public string? UserName { get; set; }
-
-        /// <summary>
-        /// Email del usuario (puede ser null si no está definido).
-        /// </summary>
+        // Email del usuario (puede ser null si no está definido)
         public string? Email { get; set; }
     }
 }

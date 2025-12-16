@@ -1,3 +1,9 @@
+/*
+    RecetaDAL.cs
+    Capa de acceso a datos para la gestión de recetas.
+    Proporciona métodos para obtener, insertar y validar recetas, así como obtener recetas por autor.
+*/
+
 using Microsoft.EntityFrameworkCore;
 using ProyectoFinal.Models;
 using System.Collections.Generic;
@@ -8,16 +14,18 @@ namespace ProyectoFinal.DAL
 {
     public class RecetaDAL
     {
+        // Contexto de base de datos
         private readonly IntercambioCulturalContext _context;
 
+        // Constructor: inyección de contexto
         public RecetaDAL(IntercambioCulturalContext context)
         {
             _context = context;
         }
 
-        // ============================================================
-        // 1. OBTENER TODAS LAS RECETAS (CON RELACIONES)
-        // ============================================================
+        // ========================================
+        // Obtener todas las recetas con relaciones
+        // ========================================
         public async Task<List<Recetum>> GetRecetasAsync()
         {
             return await _context.Receta
@@ -28,9 +36,9 @@ namespace ProyectoFinal.DAL
                 .ToListAsync();
         }
 
-        // ============================================================
-        // 2. OBTENER UNA RECETA POR ID
-        // ============================================================
+        // =========================
+        // Obtener una receta por ID
+        // =========================
         public async Task<Recetum?> GetRecetaByIdAsync(int id)
         {
             return await _context.Receta
@@ -40,10 +48,9 @@ namespace ProyectoFinal.DAL
                 .FirstOrDefaultAsync(r => r.IdReceta == id);
         }
 
-
-        // ============================================================
-        // 3. OBTENER RECETAS DEL AUTOR (FKAutorReceta)
-        // ============================================================
+        // ===============================
+        // Obtener recetas por ID de autor
+        // ===============================
         public async Task<IEnumerable<Recetum>> GetByAuthorIdAsync(int authorId)
         {
             return await _context.Receta
@@ -52,9 +59,9 @@ namespace ProyectoFinal.DAL
                 .ToListAsync();
         }
 
-        // ============================================================
-        // 4. INSERTAR UNA RECETA
-        // ============================================================
+        // =========================
+        // Insertar una nueva receta
+        // =========================
         public async Task<bool> InsertarRecetaAsync(Recetum receta)
         {
             try
@@ -69,9 +76,9 @@ namespace ProyectoFinal.DAL
             }
         }
 
-        // ============================================================
-        // 5. COMPROBAR SI EXISTE UNA RECETA (nombre + país)
-        // ============================================================
+        // ================================================
+        // Verificar si existe una receta por nombre y país
+        // ================================================
         public bool RecetaExists(string nombreReceta, int paisOrigen)
         {
             try
@@ -83,7 +90,7 @@ namespace ProyectoFinal.DAL
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al verificar existencia de receta: " + ex.Message);
+                // Manejo de error opcional
                 return false;
             }
         }

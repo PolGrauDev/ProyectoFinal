@@ -1,3 +1,9 @@
+@* 
+    Chat.cshtml
+    Vista para el chat grupal de una actividad.
+    Muestra los mensajes, formulario de envío y estado de usuario (anfitrión o participante).
+*@
+
 @model ProyectoFinal.Models.ViewModels.ChatViewModel.ChatViewModel
 @{
     ViewData["Title"] = "Chat";
@@ -18,12 +24,14 @@
         </div>
         <div class="card-body">
             <div class="message-list" id="messageList">
+                @* Listado de mensajes del chat *@
                 @if (Model.Messages?.Any() == true)
                 {
                     foreach (var message in Model.Messages)
                     {
                         var own = message.UserId == Model.CurrentUserId;
                         <div class="message-row @(own ? "message-own" : "message-other")">
+                            @* Avatar del otro usuario (si no es propio) *@
                             @if (!own)
                             {
                                 <div class="message-avatar">
@@ -37,6 +45,7 @@
                                 </div>
                                 <div class="message-text">@message.Content</div>
                             </div>
+                            @* Avatar propio (si es el usuario actual) *@
                             @if (own)
                             {
                                 <div class="message-avatar">
@@ -51,7 +60,7 @@
                     <div class="text-center text-muted py-4">Aún no hay mensajes en este chat.</div>
                 }
             </div>
-
+            @* Formulario para enviar un nuevo mensaje *@
             <form asp-action="Chat" asp-controller="Chat" method="post" class="mt-3">
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="IdActividad" />
@@ -71,6 +80,7 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        // Script para hacer scroll automático al final de la lista de mensajes
         (function () {
             var list = document.getElementById('messageList');
             if (list) {

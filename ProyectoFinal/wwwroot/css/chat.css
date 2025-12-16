@@ -1,12 +1,29 @@
+/*
+
+    chat.css
+    Archivo de estilos para la vista de chat grupal.
+    Proporciona estilos para el contenedor principal, tarjetas de chat, lista de mensajes y burbujas de mensajes.
+
+*/
+
+/* =============================
+   Contenedor principal del chat
+   ============================= */
 .chat-container {
     max-width: 900px;
 }
 
+/* ======================
+   Tarjeta de chat (card)
+   ====================== */
 .chat-card {
     border-radius: 20px;
     overflow: hidden;
 }
 
+/* =================
+   Lista de mensajes
+   ================= */
 .message-list {
     max-height: 60vh;
     overflow-y: auto;
@@ -15,6 +32,9 @@
     border-radius: 12px;
 }
 
+/* ========================================
+   Fila de mensaje (alineación de mensajes)
+   ======================================== */
 .message-row {
     display: flex;
     align-items: flex-end;
@@ -26,6 +46,9 @@
     flex-direction: row-reverse;
 }
 
+/* ===============================
+   Avatar de usuario en el mensaje
+   =============================== */
 .message-avatar img {
     width: 42px;
     height: 42px;
@@ -35,6 +58,9 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
+/* ==================
+   Burbuja de mensaje
+   ================== */
 .message-bubble {
     max-width: 70%;
     padding: 0.75rem 1rem;
@@ -48,6 +74,9 @@
     color: #fff;
 }
 
+/* ======================================
+   Metadatos del mensaje (usuario, fecha)
+   ====================================== */
 .message-meta {
     display: flex;
     justify-content: space-between;
@@ -60,11 +89,17 @@
     flex-direction: row-reverse;
 }
 
+/* =================
+   Texto del mensaje
+   ================= */
 .message-text {
     font-size: 0.95rem;
     white-space: pre-wrap;
 }
 
+/* =======================================
+   Responsive: burbuja de mensaje en móvil
+   ======================================= */
 @media (max-width: 576px) {
     .message-bubble {
         max-width: 100%;
