@@ -44,7 +44,7 @@ Este proyecto ha sido desarrollado por un grupo de tres integrantes del **Bootca
 ---
 
 ## ⏱️ Cronograma
-- Tiempo de desarrollo: **13 días**.
+- Tiempo de desarrollo: **15 días, de los cuales 2 semanas dedicadas a la codificación del PMV**.
 - Periodo: **diciembre de 2025**.
 
 ---
