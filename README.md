@@ -1,134 +1,63 @@
-# ProyectoFinal
+# 🌍 Proyecto Final: Plataforma Digital de Integración Cultural
 
-## Descripción General
+## 📖 Misión
+Nuestra misión es **establecer un puente entre culturas** mediante una plataforma digital que:
+- Propone actividades.
+- Gestiona inscripciones.
+- Comparte historias cotidianas.
 
-**ProyectoFinal** es una aplicación diseñada para la gestión de usuarios, organizaciones y recetas. Combina componentes front-end y back-end para proporcionar una experiencia integral. Esta documentación técnica detalla el funcionamiento del sistema y las principales características de la aplicación.
-
----
-
-## Estructura del Proyecto
-
-### 1. Componentes Principales
-
-#### a. **Modelos**
-Los modelos definen la estructura de los datos utilizados en la aplicación:
-
-- **Usuario**
-  - Estructura de usuario que contiene datos como nombre de usuario, correo electrónico, hash y salt de contraseña, foto de perfil y más.
-  - Ejemplo:
-    ```csharp
-    public partial class Usuario {
-        public int IdUsuario { get; set; }
-        public string UserName { get; set; }
-        public byte[] PasswordHash { get; set; }
-        // Otros atributos...
-    }
-    ```
-
-- **Actividad**
-  - Representa eventos o actividades dentro del sistema.
-  - Incluye datos como anfitrión, idioma, máximo de participantes, duración, ubicación y más.
-  - Ejemplo:
-    ```csharp
-    public partial class Actividad {
-        public int IdActividad { get; set; }
-        public string NomActividad { get; set; }
-        public string Descripcion { get; set; }
-        // Otros atributos...
-    }
-    ```
-
-- **Recetum (Recetas)**
-  - Describe recetas con datos como ingredientes, instrucciones, duración de preparación y país de origen.
-  - Ejemplo:
-    ```csharp
-    public partial class Recetum {
-        public int IdReceta { get; set; }
-        public string NomReceta { get; set; }
-        public string Ingredientes { get; set; }
-        public string InstruccionesReceta { get; set; }
-    }
-    ```
-
-#### b. **Controladores**
-Los controladores manejan las operaciones del sistema:
-
-- **AccountController**
-  - Gestión de credenciales y manejo de password hashing y verificación.
-  - Métodos destacados:
-    - `CreatePasswordHash`
-    - `VerifyPassword`
-
-- **ActividadController y ChatController**
-  - Permiten manejar las actividades y el chat en la aplicación.
-
-#### c. **Interfaz Gráfica de Usuario (Views y JS)**
-HTML y JavaScript se utilizan para proporcionar una interfaz de usuario interactiva:
-- **search.js**: Implementa la funcionalidad de búsqueda con autocompletado para actividades y usuarios.
-- **login-register.js**: Controla la interacción de vistas de registro y login con validaciones locales de datos (como verificar el correo electrónico).
+Todo ello apoyado por una **red de voluntariado** (sindicatos, universidades, ONG, centros educativos y culturales) con el objetivo de transformar encuentros informales en **itinerarios de integración** que generen:
+- Empleo.
+- Redes de apoyo.
+- Convivencia sostenible.
 
 ---
 
-## Tecnologías Utilizadas
-
-| **Backend** | **Frontend**            | **Otros**              |
-|-------------|-------------------------|------------------------|
-| ASP.NET Core| Bootstrap, jQuery       | Bundling y Minificación|
-| C#          | CSS personalizadas      |                        |
+## 🛠️ Estado del Proyecto
+Actualmente se trata de un **Producto Mínimo Viable (PMV)**, desarrollado con el fin de obtener la financiación necesaria para completar el proyecto y salir al mercado.  
+La plataforma servirá como **nexo entre usuarios, voluntarios y organizaciones** una vez se haya completado el estudio social y de mercado, y se adapte a los resultados obtenidos.
 
 ---
 
-## Funcionamiento Detallado
+## ⚙️ Tecnologías Utilizadas
+### Back-End
+- **ASP.NET Core 8** (patrón MVC).
+- **Entity Framework Core 8**.
+- **SQL Server**.
 
-### Autocompletado
-El archivo `search.js` interactúa con el backend mediante la ruta `/Buscar/Autocomplete`, enviando las consultas del usuario. Responde con actividades y usuarios sugeridos.
-
-### Autenticación
-El sistema utiliza contraseñas con seguridad:
-- **Salting y Hashing**: Implementados en el controlador de cuentas (`AccountController`).
-- **Validación Antiforgery**: Se asegura la validez de solicitudes para login.
-
-### Registro y Login
-El archivo `login-register.js` coordina las vistas `login-view` y `register-view`, alternando entre ellas según las acciones del usuario. Además, realiza envíos AJAX al servidor para procesar login y registro.
-
-### Gestión de Modelos
-Los modelos (`Usuario`, `Actividad`, `Recetum`, etc.) se gestionan en la capa DAL (`Data Access Layer`), que incluye métodos optimizados para la interacción asincrónica.
+### Front-End
+- **HTML5**.
+- **Bootstrap 5** con estilos CSS adicionales.
+- **jQuery** y **JavaScript** para:
+  - Manipulación del DOM en el lado del cliente.
+  - Validaciones de formularios.
 
 ---
 
-## Instrucciones de Configuración
+## 👥 Equipo
+Este proyecto ha sido desarrollado por un grupo de tres integrantes del **Bootcamp de .NET y ASP.NET de Fundación Esplai**:
 
-1. **Requisitos Previos**
-   - .NET SDK 6.0 o superior.
-   - Base de datos compatible (configurada desde `appsettings.json`).
-
-2. **Instalación**
-   - Clonar el repositorio:
-     ```
-     git clone https://github.com/eantonl/ProyectoFinal.git
-     ```
-   - Restaurar los paquetes:
-     ```
-     dotnet restore
-     ```
-
-3. **Ejecución**
-   - Iniciar el servidor:
-     ```
-     dotnet run
-     ```
-   - Acceder a la aplicación en el navegador:
-     ```
-     http://localhost:5000
-     ```
+- **Eduard Anton** [@eantonl](https://github.com/eantonl)  
+- **Pol Grau** [@PolGrauDev](https://github.com/PolGrauDev)  
+- **Sergio Lafora** [@SergioNLB](https://github.com/SergioNLB)  
 
 ---
 
-## Licenciamiento
-Este proyecto está bajo la licencia MIT. Consulte [LICENSE.txt](./LICENSE.txt) para más detalles.
+## ⏱️ Cronograma
+- Tiempo de desarrollo: **13 días**.
+- Periodo: **diciembre de 2025**.
 
 ---
 
-## Conclusión
+## 🚀 Objetivos Futuros
+- Completar el estudio social y de mercado.
+- Adaptar la plataforma a los resultados obtenidos.
+- Escalar el PMV hacia un producto final listo para el mercado.
+- Fortalecer la red de voluntariado y organizaciones colaboradoras.
+- Generar impacto social sostenible a través de empleo y convivencia intercultural.
 
-**ProyectoFinal** integra un frontend dinámico con un backend robusto para ofrecer una solución eficiente y ampliable. Es ideal para gestionar usuarios, recetas y actividades de forma segura y flexible.
+---
+
+## 📌 Licencia
+Este proyecto está bajo la licencia **MIT**.  
+Consulta el archivo [`LICENSE`](LICENSE) para más detalles.
